@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block head %}<meta http-equiv="refresh" content="15">{% endblock %}
+{% block body %}
+<h1>{{ clinic.name }}</h1>
+<p>{{ clinic.hours }}<br>{{ clinic.address }}</p>
+<h3>Services</h3><ul>{% for s in clinic.services %}<li>{{ s }}</li>{% endfor %}</ul>
+{% for a in clinic.announcements %}<p><b>Notice:</b> {{ a }}</p>{% endfor %}
+<h2>Check my queue</h2>
+<form method="post" action="/check"><input name="code" placeholder="Ticket code" required>
+<button>Check</button></form>
+<p>Or scan the QR code on your ticket with your phone camera.</p>
+<h3>Now serving</h3>
+<p class="big">{% for p in active %}#{{ p.number }} {% else %}-{% endfor %}</p>
+{% endblock %}

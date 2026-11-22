@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<h2>Queue History</h2>
+<form method="get"><input type="date" name="day" value="{{ day }}"> <button>Show</button> <a href="/history">Today</a></form>
+<p>Total: {{ rows|length }} &middot; Waiting: {{ counts.waiting }} &middot; Called: {{ counts.called }}
+&middot; Serving: {{ counts.serving }} &middot; Completed: {{ counts.completed }}</p>
+<table><tr><th>No.</th><th>Patient</th><th>Status</th><th>Registered</th><th>Called</th><th>Completed</th><th>Handled by</th></tr>
+{% for r in rows %}<tr><td>{{ r.number }}</td><td>{{ r.name }}</td><td>{{ r.status|capitalize }}</td>
+<td>{{ r.registered }}</td><td>{{ r.called }}</td><td>{{ r.completed }}</td><td>{{ r.by }}</td></tr>
+{% else %}<tr><td colspan="7">No records for this date.</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<h2>Register Patient</h2><p>A queue number is assigned automatically.</p>
+<form method="post">
+<label>First name <input name="first" required></label>
+<label>Last name <input name="last" required></label>
+<label>Birthdate <input name="birth" type="date" required></label>
+<label>Sex <select name="sex"><option>Male</option><option>Female</option></select></label>
+<label>Contact number (optional) <input name="contact"></label>
+<label>Address (optional) <input name="address"></label>
+<button>Register and Assign Queue Number</button></form>
+{% if result %}<hr><p class="big">Queue #{{ result.number }}</p>
+<p>{{ result.name }} registered. Ticket code: <b>{{ result.code }}</b><br>
+<a href="/t/{{ result.code }}" target="_blank">Open ticket (QR / print)</a></p>{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block head %}<meta http-equiv="refresh" content="15">{% endblock %}
+{% block body %}
+<h2>{{ clinic.name }} - Queue Ticket</h2>
+<p class="big">#{{ t.number }}</p><p>{{ t.date }} &middot; Code: <b>{{ code }}</b></p>
+{% if t.status == 'waiting' %}
+<p>Patients ahead of you: <b>{{ t.ahead }}</b><br>Estimated wait: about <b>{{ t.wait }}</b> minutes</p>
+{% elif t.status == 'called' %}<p class="ok big">It's your turn! Please proceed.</p>
+{% elif t.status == 'serving' %}<p>You are being served.</p>
+{% else %}<p>Completed. Thank you!</p>{% endif %}
+<p>Now serving: <b>{{ '#' ~ t.now if t.now else '-' }}</b> (this page refreshes automatically)</p>
+{{ qr|safe }}
+<p><button onclick="window.print()">Print ticket</button> <a href="/">Back</a></p>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<h2>Queue Processing</h2>
+<p>Waiting: <b>{{ waiting|length }}</b> &middot;
+Next: {% if waiting %}#{{ waiting[0].number }} {{ waiting[0].name }}{% else %}none{% endif %}
+&middot; <a href="/staff/queue">Refresh</a></p>
+<form method="post" action="/staff/queue/call"><button {{ '' if waiting else 'disabled' }}>Call Next Patient</button></form>
+<h3>Called / Being served</h3>
+<table>{% for p in active %}<tr><td>#{{ p.number }}</td><td>{{ p.name }}</td><td>{{ p.status|capitalize }}</td>
+<td><form method="post" action="/staff/queue/advance/{{ p.id }}"><button>
+{{ 'Start Serving' if p.status == 'called' else 'Mark Completed' }}</button></form></td></tr>
+{% else %}<tr><td>No patient is called or being served.</td></tr>{% endfor %}</table>
+<h3>Waiting list (first in, first out)</h3>
+<ol>{% for p in waiting %}<li>#{{ p.number }} {{ p.name }}</li>{% else %}<li>Nobody is waiting.</li>{% endfor %}</ol>
+{% endblock %}

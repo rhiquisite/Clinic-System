@@ -1,0 +1,18 @@
+[project]
+name = "clinic-web"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "jinja2",
+    "python-multipart",
+    "itsdangerous",
+    "psycopg2-binary",
+    "bcrypt",
+    "segno",
+    "python-dotenv",
+    "tzdata",
+]
+
+[tool.vercel]
+entrypoint = "backend.main:app"

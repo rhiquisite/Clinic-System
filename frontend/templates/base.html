@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ clinic.name }}</title>{% block head %}{% endblock %}
+<style>body{font-family:sans-serif;max-width:900px;margin:1rem auto;padding:0 1rem}
+nav a{margin-right:1rem}table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid #ddd;padding:.4rem;text-align:left}
+.err{color:#c0392b}.ok{color:#1e8449}.big{font-size:3rem;font-weight:bold}label{display:block;margin:.5rem 0}</style>
+</head><body>
+{% set u = request.session.get('user') %}
+{% if u %}<nav>
+{% if u.role == 'staff' %}<a href="/staff/register">Register Patient</a><a href="/staff/queue">Queue Processing</a>
+{% else %}<a href="/admin/patients">Patient Records</a><a href="/admin/users">User Accounts</a>{% endif %}
+<a href="/history">Queue History</a> {{ u.full_name }} ({{ u.role }})
+<form method="post" action="/logout" style="display:inline"><button>Logout</button></form></nav><hr>{% endif %}
+{% set msg = request.query_params.get('msg') %}
+{% if msg %}<p class="{{ 'ok' if request.query_params.get('ok') else 'err' }}">{{ msg }}</p>{% endif %}
+{% block body %}{% endblock %}
+</body></html>

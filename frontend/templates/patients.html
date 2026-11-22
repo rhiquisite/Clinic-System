@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body %}
+<h2>Patient Records</h2>
+<form method="get"><input name="q" value="{{ q }}" placeholder="Search by name"> <button>Search</button> <a href="/admin/patients">Show all</a></form>
+<p>{{ rows|length }} patient(s) shown (max 100)</p>
+<table><tr><th>Patient</th><th>Birthdate</th><th>Sex</th><th>Contact</th><th>Visits</th><th></th></tr>
+{% for p in rows %}<tr><td>{{ p.first }} {{ p.last }}</td><td>{{ p.birthdate }}</td><td>{{ p.sex }}</td>
+<td>{{ p.contact or '-' }}</td><td>{{ p.visits }}</td>
+<td><form method="post" action="/admin/patients/{{ p.id }}/delete"
+onsubmit="return confirm('Delete {{ p.first }} {{ p.last }} and their {{ p.visits }} queue record(s)? This cannot be undone.')">
+<button>Delete</button></form></td></tr>
+{% else %}<tr><td colspan="6">No patients found.</td></tr>{% endfor %}</table>
+{% endblock %}
