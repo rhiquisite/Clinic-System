@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found - {{ clinic.name }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14323a;--muted:#4f6a70;--teal:#0b7a83;--teal-d:#095e66;--mist:#eef5f5;--peach:#f2b98f;--line:#d5e3e4}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:1.5rem;font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:var(--mist);line-height:1.6}
+main{max-width:34rem;text-align:center}
+.code{font-size:clamp(5rem,18vw,8rem);font-weight:800;line-height:1;color:var(--teal);margin:0}
+h1{font-size:1.75rem;margin:.5rem 0}
+p{color:var(--muted);margin:0 0 1.5rem}
+.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:.85rem 1.5rem}
+.btn:hover{background:var(--teal-d)}
+.btn:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
+.clinic{margin-top:2rem;font-size:.9rem;color:var(--muted)}
+</style></head><body>
+<main>
+<p class="code" aria-hidden="true">404</p>
+<h1>We couldn&rsquo;t find that page</h1>
+<p>The link may be mistyped or no longer exists. If you were checking your queue, go back and enter your ticket code again.</p>
+<a class="btn" href="/">Back to home</a>
+<div class="clinic">{{ clinic.name }}</div>
+</main></body></html>
