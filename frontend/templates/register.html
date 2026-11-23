@@ -1,15 +1,28 @@
 {% extends "base.html" %}
 {% block body %}
-<h2>Register Patient</h2><p>A queue number is assigned automatically.</p>
+<h2>Register patient</h2>
+{% if result %}<section class="card ticket"><p class="muted">{{ result.name }} is in the queue. Give the patient this number.</p>
+<p class="big">Queue #{{ result.number }}</p>
+<p>Ticket code: <b>{{ result.code }}</b></p>
+<a class="btn" href="/t/{{ result.code }}" target="_blank" rel="noopener">Open ticket (QR / print)</a></section>{% endif %}
+<div class="grid2">
+<section class="card"><h3>New patient</h3>
 <form method="post">
 <label>First name <input name="first" required></label>
 <label>Last name <input name="last" required></label>
 <label>Birthdate <input name="birth" type="date" required></label>
 <label>Sex <select name="sex"><option>Male</option><option>Female</option></select></label>
-<label>Contact number (optional) <input name="contact"></label>
+<label>Contact number (optional) <input name="contact" inputmode="tel"></label>
 <label>Address (optional) <input name="address"></label>
-<button>Register and Assign Queue Number</button></form>
-{% if result %}<hr><p class="big">Queue #{{ result.number }}</p>
-<p>{{ result.name }} registered. Ticket code: <b>{{ result.code }}</b><br>
-<a href="/t/{{ result.code }}" target="_blank">Open ticket (QR / print)</a></p>{% endif %}
+<label class="check"><input type="checkbox" name="consent" value="1" required>
+The patient agrees to have these details recorded for queueing and clinic records.</label>
+<button class="go">Register and assign queue number</button></form></section>
+<section class="card"><h3>Returning patient</h3>
+<form method="get"><input name="q" value="{{ q }}" placeholder="Search by name" aria-label="Search by name"> <button>Search</button></form>
+{% if q and not found %}<p class="muted">No match. Register as a new patient.</p>{% endif %}
+{% if found %}<table><tr><th>Patient</th><th>Birthdate</th><th></th></tr>
+{% for p in found %}<tr><td>{{ p.first }} {{ p.last }}</td><td>{{ p.birthdate }}</td>
+<td><form method="post" action="/staff/requeue/{{ p.id }}"><button>Queue again</button></form></td></tr>{% endfor %}</table>{% endif %}
+{% if not q %}<p class="muted">Search first so the same patient isn&rsquo;t saved twice.</p>{% endif %}
+</section></div>
 {% endblock %}
