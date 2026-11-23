@@ -9,16 +9,21 @@ load_dotenv()
 import psycopg2
 import segno
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import PlainTextResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from backend import patients, queueing as qs, users
 
+BASE = os.path.dirname(__file__)
 app = FastAPI()
 app.add_middleware(SessionMiddleware, secret_key=os.environ["SECRET_KEY"],
                    max_age=1800, same_site="lax", https_only=os.getenv("HTTPS_ONLY") == "1")
-T = Jinja2Templates(os.path.join(os.path.dirname(__file__), "..", "frontend", "templates"))
+app.mount("/static", StaticFiles(directory=os.path.join(BASE, "..", "frontend", "static")), name="static")
+T = Jinja2Templates(os.path.join(BASE, "..", "frontend", "templates"))
 
 # Edit these for the clinic (later: make them admin-editable).
 T.env.globals["clinic"] = {
@@ -44,6 +49,13 @@ def db_down(request, exc):
     return PlainTextResponse("Can't reach the database. Please try again shortly.", status_code=503)
 
 
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException):
+    if exc.status_code == 404:  # friendly page; everything else (e.g. the 303 login redirect) is unchanged
+        return T.TemplateResponse(request, "404.html", {}, status_code=404)
+    return await http_exception_handler(request, exc)
+
+
 # ---------- access control ----------
 def need(*roles):
     def dep(request: Request):
@@ -62,7 +74,14 @@ staff_only, admin_only, any_user = need("staff"), need("admin"), need("staff", "
 @app.get("/")
 def landing(request: Request):
     active, waiting = qs.board()
-    return page(request, "landing.html", active=active)
+    return page(request, "landing.html", active=active, waiting_count=len(waiting))
+
+
+@app.get("/api/board")
+def api_board():
+    """Numbers only, no names (public)."""
+    active, waiting = qs.board()
+    return {"now": [p["number"] for p in active], "waiting": len(waiting)}
 
 
 @app.post("/check")
