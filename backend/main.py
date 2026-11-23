@@ -10,19 +10,17 @@ import psycopg2
 import segno
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.exception_handlers import http_exception_handler
-from fastapi.responses import PlainTextResponse, RedirectResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from backend import patients, queueing as qs, users
+from backend import hero, patients, queueing as qs, users
 
 BASE = os.path.dirname(__file__)
 app = FastAPI()
 app.add_middleware(SessionMiddleware, secret_key=os.environ["SECRET_KEY"],
                    max_age=1800, same_site="lax", https_only=os.getenv("HTTPS_ONLY") == "1")
-app.mount("/static", StaticFiles(directory=os.path.join(BASE, "..", "frontend", "static")), name="static")
 T = Jinja2Templates(os.path.join(BASE, "..", "frontend", "templates"))
 
 # Edit these for the clinic (later: make them admin-editable).
@@ -75,6 +73,12 @@ staff_only, admin_only, any_user = need("staff"), need("admin"), need("staff", "
 def landing(request: Request):
     active, waiting = qs.board()
     return page(request, "landing.html", active=active, waiting_count=len(waiting))
+
+
+@app.get("/hero.jpg")
+def hero_image():
+    return Response(hero.DATA, media_type="image/jpeg",
+                    headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/api/board")
