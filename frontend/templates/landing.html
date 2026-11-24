@@ -102,7 +102,23 @@ footer a{color:#fff}
 <div><h2>Clinic hours</h2><p>{{ clinic.hours }}</p></div>
 <div><h2>Find us</h2><p>{{ clinic.address }}</p></div>
 </div></section>
-</main>
+</main>{% extends "base.html" %}
+{% block head %}<meta http-equiv="refresh" content="15">{% endblock %}
+{% block body %}
+<div class="card" style="background:var(--ink);color:#fff;border:0">
+<h1 style="font-size:2rem">{{ clinic.name }}</h1>
+<p style="margin:0;color:#cfe0f5">{{ clinic.hours }} &middot; {{ clinic.address }}</p></div>
+{% for a in clinic.announcements %}<p class="msg ok">{{ a }}</p>{% endfor %}
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+<div class="card"><span class="muted">Now serving</span>
+<p class="big">{% for p in active %}#{{ p.number }} {% else %}-{% endfor %}</p>
+<span class="muted">{{ waiting_count }} waiting. This page refreshes by itself.</span></div>
+<div class="card"><h3>Check my queue</h3>
+<form method="post" action="/check" class="row"><input name="code" placeholder="Ticket code" required style="flex:1;min-width:150px">
+<button>Check</button></form>
+<p class="muted">Or scan the QR code on your ticket with your phone camera.</p></div></div>
+<div class="card"><h3>Services</h3><ul style="margin:0;padding-left:1.2rem">{% for s in clinic.services %}<li>{{ s }}</li>{% endfor %}</ul></div>
+{% endblock %}
 
 <footer><div class="wrap"><span>&copy; {{ clinic.name }}</span>
 <span>Queue numbers are shown without patient names to protect privacy.</span></div></footer>

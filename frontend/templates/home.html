@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block head %}<meta http-equiv="refresh" content="20">{% endblock %}
+{% block body %}
+{% set u = request.session.get('user') %}
+<h2>Today's queue</h2>
+<div class="grid">
+<div class="stat"><b>{{ s.waiting }}</b><span>Waiting</span></div>
+<div class="stat"><b>{{ s.active }}</b><span>Called / being served</span></div>
+<div class="stat"><b>{{ s.completed }}</b><span>Completed</span></div>
+<div class="stat"><b>{{ s.cancelled }}</b><span>Cancelled</span></div>
+<div class="stat"><b>{{ s.avg_wait }} min</b><span>Average wait</span></div></div>
+<div class="card"><span class="muted">Now serving</span>
+<p class="big">{% for p in active %}#{{ p.number }} {% else %}-{% endfor %}</p>
+<span class="muted">Next in line: {% if waiting %}#{{ waiting[0].number }} {{ waiting[0].name }}{% else %}nobody waiting{% endif %}</span></div>
+{% if u.role == 'staff' %}
+<div class="row"><a class="btn" href="/staff/register">Register a patient</a><a class="btn alt" href="/staff/queue">Open queue</a></div>
+{% else %}
+<div class="grid"><div class="stat"><b>{{ s.patients }}</b><span>Patients on record</span></div>
+<div class="stat"><b>{{ s.users }}</b><span>Active user accounts</span></div>
+<div class="stat"><b>{{ s.total }}</b><span>Tickets issued today</span></div></div>
+<div class="row"><a class="btn" href="/admin/patients">Patient records</a><a class="btn alt" href="/admin/users">User accounts</a><a class="btn alt" href="/history">Queue history</a></div>
+{% endif %}
+{% endblock %}

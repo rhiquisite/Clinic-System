@@ -1,5 +1,4 @@
 import os
-import time
 from datetime import datetime
 from urllib.parse import quote
 
@@ -9,19 +8,16 @@ load_dotenv()
 import psycopg2
 import segno
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.exception_handlers import http_exception_handler
-from fastapi.responses import PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from backend import hero, patients, queueing as qs, users
+from backend import patients, queueing as qs, users
 
-BASE = os.path.dirname(__file__)
 app = FastAPI()
 app.add_middleware(SessionMiddleware, secret_key=os.environ["SECRET_KEY"],
                    max_age=1800, same_site="lax", https_only=os.getenv("HTTPS_ONLY") == "1")
-T = Jinja2Templates(os.path.join(BASE, "..", "frontend", "templates"))
+T = Jinja2Templates(os.path.join(os.path.dirname(__file__), "..", "frontend", "templates"))
 
 # Edit these for the clinic (later: make them admin-editable).
 T.env.globals["clinic"] = {
@@ -31,6 +27,7 @@ T.env.globals["clinic"] = {
     "services": ["General consultation", "Check-ups", "Vaccinations"],
     "announcements": ["Please keep your ticket QR code to track your turn."],
 }
+STATUSES = ("waiting", "called", "serving", "completed", "cancelled")
 
 
 def page(request, name, **ctx):
@@ -41,17 +38,14 @@ def back(url, msg, ok=False):
     return RedirectResponse(f"{url}?msg={quote(msg)}" + ("&ok=1" if ok else ""), status_code=303)
 
 
+def qr_for(request, code):
+    return segno.make(str(request.url_for("status", code=code))).svg_inline(scale=5)
+
+
 @app.exception_handler(psycopg2.OperationalError)
 def db_down(request, exc):
     print("DB ERROR:", exc)
     return PlainTextResponse("Can't reach the database. Please try again shortly.", status_code=503)
-
-
-@app.exception_handler(StarletteHTTPException)
-async def http_error(request: Request, exc: StarletteHTTPException):
-    if exc.status_code == 404:  # friendly page; everything else (e.g. the 303 login redirect) is unchanged
-        return T.TemplateResponse(request, "404.html", {}, status_code=404)
-    return await http_exception_handler(request, exc)
 
 
 # ---------- access control ----------
@@ -75,19 +69,6 @@ def landing(request: Request):
     return page(request, "landing.html", active=active, waiting_count=len(waiting))
 
 
-@app.get("/hero.jpg")
-def hero_image():
-    return Response(hero.DATA, media_type="image/jpeg",
-                    headers={"Cache-Control": "public, max-age=86400"})
-
-
-@app.get("/api/board")
-def api_board():
-    """Numbers only, no names (public)."""
-    active, waiting = qs.board()
-    return {"now": [p["number"] for p in active], "waiting": len(waiting)}
-
-
 @app.post("/check")
 def check(code: str = Form(...)):
     return RedirectResponse(f"/t/{code.strip().upper()}", status_code=303)
@@ -95,11 +76,20 @@ def check(code: str = Form(...)):
 
 @app.get("/t/{code}")
 def status(request: Request, code: str):
-    t = qs.ticket(code.upper())
+    code = code.upper()
+    t = qs.ticket(code)
     if t is None:
         return back("/", "Ticket not found. Check the code and try again.")
-    qr = segno.make(str(request.url_for("status", code=code.upper()))).svg_inline(scale=5)
-    return page(request, "status.html", t=t, qr=qr, code=code.upper())
+    return page(request, "status.html", t=t, qr=qr_for(request, code), code=code)
+
+
+@app.get("/t/{code}/print")
+def ticket_print(request: Request, code: str, auto: int = 0):
+    code = code.upper()
+    t = qs.ticket(code)
+    if t is None:
+        return back("/", "Ticket not found. Check the code and try again.")
+    return page(request, "ticket.html", t=t, qr=qr_for(request, code), code=code, auto=auto)
 
 
 @app.get("/display")
@@ -111,6 +101,8 @@ def display(request: Request):
 # ---------- login ----------
 @app.get("/staff/login")
 def login_form(request: Request):
+    if request.session.get("user"):
+        return RedirectResponse("/dashboard", 303)
     return page(request, "login.html")
 
 
@@ -131,13 +123,20 @@ def login_submit(request: Request, username: str = Form(""), password: str = For
     users.clear_failures(ip)
     request.session.clear()
     request.session["user"] = user
-    return RedirectResponse("/admin/patients" if user["role"] == "admin" else "/staff/queue", 303)
+    return RedirectResponse("/dashboard", 303)
 
 
 @app.post("/logout")
 def logout(request: Request):
     request.session.clear()
     return RedirectResponse("/staff/login", 303)
+
+
+# ---------- dashboard (role-aware) ----------
+@app.get("/dashboard")
+def dashboard(request: Request, u=Depends(any_user)):
+    active, waiting = qs.board()
+    return page(request, "home.html", s=qs.stats(), active=active, waiting=waiting)
 
 
 # ---------- staff ----------
@@ -182,6 +181,15 @@ def advance(queue_id: int, u=Depends(staff_only)):
     return back("/staff/queue", f"Status updated to {s}.", ok=True)
 
 
+@app.post("/staff/queue/cancel/{queue_id}")
+def cancel(queue_id: int, u=Depends(staff_only)):
+    try:
+        qs.cancel(queue_id)
+    except ValueError as e:
+        return back("/staff/queue", str(e))
+    return back("/staff/queue", "Ticket cancelled.", ok=True)
+
+
 # ---------- shared ----------
 @app.get("/history")
 def history(request: Request, day: str = "", u=Depends(any_user)):
@@ -190,7 +198,7 @@ def history(request: Request, day: str = "", u=Depends(any_user)):
     except ValueError:
         return back("/history", "Date must look like 2026-11-12.")
     rows = qs.history(d)
-    counts = {s: sum(r["status"] == s for r in rows) for s in ("waiting", "called", "serving", "completed")}
+    counts = {s: sum(r["status"] == s for r in rows) for s in STATUSES}
     return page(request, "history.html", rows=rows, counts=counts, day=d.isoformat())
 
 

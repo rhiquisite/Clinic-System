@@ -1,9 +1,7 @@
 {% extends "base.html" %}
 {% block head %}<meta http-equiv="refresh" content="5">{% endblock %}
 {% block body %}
-<h1>{{ clinic.name }}</h1>
-<h2>Now serving</h2>
-<p class="big">{% for p in active %}#{{ p.number }} {% else %}-{% endfor %}</p>
-<h2>Next</h2>
-<p class="big">{% for p in waiting %}#{{ p.number }} {% else %}-{% endfor %}</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+<div class="card" style="text-align:center"><h2>Now serving</h2><p class="big" style="font-size:7rem">{% for p in active %}#{{ p.number }} {% else %}-{% endfor %}</p></div>
+<div class="card" style="text-align:center"><h2>Next</h2><p class="big" style="font-size:4rem">{% for p in waiting %}#{{ p.number }} {% else %}-{% endfor %}</p></div></div>
 {% endblock %}

@@ -1,18 +1,60 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ clinic.name }}</title>{% block head %}{% endblock %}
-<style>body{font-family:sans-serif;max-width:900px;margin:1rem auto;padding:0 1rem}
-nav a{margin-right:1rem}table{border-collapse:collapse;width:100%}
-td,th{border-bottom:1px solid #ddd;padding:.4rem;text-align:left}
-.err{color:#c0392b}.ok{color:#1e8449}.big{font-size:3rem;font-weight:bold}label{display:block;margin:.5rem 0}</style>
+<style>
+:root{--ink:#17324d;--acc:#1f5fbf;--accd:#174a96;--bg:#f4f6f8;--line:#dbe2ea;--mut:#60708a;--ok:#1e8449;--bad:#c0392b;--amb:#b7791f}
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;line-height:1.45}
+header{background:var(--ink);color:#fff;padding:.6rem 1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem}
+header a{color:#cfe0f5;text-decoration:none;padding:.4rem .75rem;border-radius:8px}
+header a:hover,header a.on{background:rgba(255,255,255,.14);color:#fff}
+header .brand{font-weight:700;font-size:1.1rem;color:#fff;margin-right:auto}
+header .who{color:#9db4d0;font-size:.9rem;margin-left:.5rem}
+main{max-width:1000px;margin:1.25rem auto;padding:0 1rem}
+h1,h2,h3{margin:.2rem 0 .7rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:1rem 1.25rem;margin-bottom:1rem;overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;margin-bottom:1rem}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem}
+.stat b{font-size:2rem;display:block;line-height:1.1}.stat span,.muted{color:var(--mut);font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.msg{padding:.6rem .9rem;border-radius:8px;margin-bottom:1rem;border:1px solid}
+.err{color:var(--bad);background:#fdf0ee;border-color:#f3c5bf}.ok{color:var(--ok);background:#eefaf2;border-color:#bfe3cd}
+.big{font-size:3.2rem;font-weight:800;line-height:1.1;margin:.2rem 0}
+.narrow{max-width:380px;margin:2rem auto}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line);border-radius:10px}
+td,th{border-bottom:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:middle}
+th{font-size:.85rem;color:var(--mut);background:#f8fafc}
+label{display:block;font-weight:600;margin:.6rem 0}
+input,select{padding:.5rem .6rem;border:1px solid #c3cdd9;border-radius:8px;font:inherit;background:#fff}
+label input,label select{display:block;width:100%;margin-top:.25rem}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #9cc0f5;outline-offset:1px}
+button,.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:.55rem 1rem;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:var(--accd)}button:disabled{background:#b6c1d0;cursor:not-allowed}
+.btn.alt,button.alt{background:#fff;color:var(--ink);border:1px solid #c3cdd9}
+form[action$="/delete"] button,button.danger{background:var(--bad)}
+.badge{padding:.15rem .6rem;border-radius:99px;font-size:.82rem;font-weight:600;background:#e8edf3}
+.b-waiting{background:#e6efff;color:var(--accd)}.b-called{background:#fff3d6;color:var(--amb)}
+.b-serving{background:#e0f5ea;color:var(--ok)}.b-completed{background:#e8edf3;color:var(--mut)}.b-cancelled{background:#fdebe8;color:var(--bad)}
+main>form{background:#fff;border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+</style>
 </head><body>
-{% set u = request.session.get('user') %}
-{% if u %}<nav>
-{% if u.role == 'staff' %}<a href="/staff/register">Register Patient</a><a href="/staff/queue">Queue Processing</a>
-{% else %}<a href="/admin/patients">Patient Records</a><a href="/admin/users">User Accounts</a>{% endif %}
-<a href="/history">Queue History</a> {{ u.full_name }} ({{ u.role }})
-<form method="post" action="/logout" style="display:inline"><button>Logout</button></form></nav><hr>{% endif %}
+{% set u = request.session.get('user') %}{% set path = request.url.path %}
+<header><a class="brand" href="{{ '/dashboard' if u else '/' }}">{{ clinic.name }}</a>
+{% if u %}
+<a href="/dashboard" class="{{ 'on' if path=='/dashboard' }}">Dashboard</a>
+{% if u.role == 'staff' %}<a href="/staff/register" class="{{ 'on' if path=='/staff/register' }}">Register</a>
+<a href="/staff/queue" class="{{ 'on' if path=='/staff/queue' }}">Queue</a>
+{% else %}<a href="/admin/patients" class="{{ 'on' if path=='/admin/patients' }}">Patients</a>
+<a href="/admin/users" class="{{ 'on' if path=='/admin/users' }}">Users</a>{% endif %}
+<a href="/history" class="{{ 'on' if path=='/history' }}">History</a>
+<a href="/display" target="_blank">TV display</a>
+<span class="who">{{ u.full_name }} ({{ u.role }})</span>
+<form method="post" action="/logout" style="margin:0"><button class="alt">Log out</button></form>
+{% else %}<a href="/">Home</a><a href="/staff/login">Staff login</a>{% endif %}
+</header>
+<main>
 {% set msg = request.query_params.get('msg') %}
-{% if msg %}<p class="{{ 'ok' if request.query_params.get('ok') else 'err' }}">{{ msg }}</p>{% endif %}
+{% if msg %}<p class="msg {{ 'ok' if request.query_params.get('ok') else 'err' }}">{{ msg }}</p>{% endif %}
 {% block body %}{% endblock %}
+</main>
 </body></html>

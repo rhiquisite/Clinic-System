@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ticket #{{ t.number }} - {{ clinic.name }}</title>
+<style>body{font-family:"Segoe UI",system-ui,sans-serif;background:#f4f6f8;color:#17324d;margin:0;padding:1rem;display:flex;flex-direction:column;align-items:center}
+.tk{width:300px;background:#fff;border:2px dashed #8aa0ba;border-radius:12px;padding:1rem;text-align:center}
+.tk h1{font-size:1.1rem;margin:0}.tk small{color:#60708a}.n{font-size:5rem;font-weight:800;line-height:1;margin:.4rem 0}
+.tk hr{border:0;border-top:1px dashed #8aa0ba;margin:.7rem 0}.tk p{margin:.3rem 0}
+button,a.b{background:#1f5fbf;color:#fff;border:0;border-radius:8px;padding:.55rem 1rem;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.no{margin-top:1rem;display:flex;gap:.5rem}
+@media print{body{background:#fff;padding:0}.no{display:none}.tk{border:1px solid #000;border-radius:0;width:100%}@page{margin:5mm}}</style></head><body>
+<div class="tk"><h1>{{ clinic.name }}</h1><small>{{ t.date }} &middot; {{ t.time }}</small><hr>
+<small>Your queue number</small><div class="n">#{{ t.number }}</div><hr>
+<div>{{ qr|safe }}</div>
+<p>Ticket code: <b>{{ code }}</b></p>
+<small>Scan the QR code or enter the code at the clinic website to follow your turn.</small></div>
+<div class="no"><button onclick="window.print()">Print</button><a class="b" href="/">Close</a></div>
+{% if auto %}<script>window.addEventListener("load",function(){window.print()})</script>{% endif %}
+</body></html>

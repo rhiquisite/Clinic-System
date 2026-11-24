@@ -1,15 +1,18 @@
 {% extends "base.html" %}
+{% block head %}<meta http-equiv="refresh" content="15">{% endblock %}
 {% block body %}
-<h2>Queue Processing</h2>
-<p>Waiting: <b>{{ waiting|length }}</b> &middot;
-Next: {% if waiting %}#{{ waiting[0].number }} {{ waiting[0].name }}{% else %}none{% endif %}
-&middot; <a href="/staff/queue">Refresh</a></p>
-<form method="post" action="/staff/queue/call"><button {{ '' if waiting else 'disabled' }}>Call Next Patient</button></form>
-<h3>Called / Being served</h3>
-<table>{% for p in active %}<tr><td>#{{ p.number }}</td><td>{{ p.name }}</td><td>{{ p.status|capitalize }}</td>
-<td><form method="post" action="/staff/queue/advance/{{ p.id }}"><button>
-{{ 'Start Serving' if p.status == 'called' else 'Mark Completed' }}</button></form></td></tr>
-{% else %}<tr><td>No patient is called or being served.</td></tr>{% endfor %}</table>
-<h3>Waiting list (first in, first out)</h3>
-<ol>{% for p in waiting %}<li>#{{ p.number }} {{ p.name }}</li>{% else %}<li>Nobody is waiting.</li>{% endfor %}</ol>
+<div class="row" style="justify-content:space-between"><h2>Queue processing</h2>
+<form method="post" action="/staff/queue/call"><button {{ '' if waiting else 'disabled' }}>Call next patient{% if waiting %} (#{{ waiting[0].number }}){% endif %}</button></form></div>
+<h3>Called / being served</h3>
+<table><tr><th>No.</th><th>Patient</th><th>Status</th><th>Action</th></tr>
+{% for p in active %}<tr><td><b>#{{ p.number }}</b></td><td>{{ p.name }}</td><td><span class="badge b-{{ p.status }}">{{ p.status|capitalize }}</span></td>
+<td class="row"><form method="post" action="/staff/queue/advance/{{ p.id }}"><button>{{ 'Start serving' if p.status == 'called' else 'Mark completed' }}</button></form>
+{% if p.status == 'called' %}<form method="post" action="/staff/queue/cancel/{{ p.id }}" onsubmit="return confirm('Mark #{{ p.number }} as no-show?')"><button class="alt">No-show</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No patient is called or being served.</td></tr>{% endfor %}</table>
+<h3 style="margin-top:1.25rem">Waiting list ({{ waiting|length }}, first in first out)</h3>
+<table><tr><th>No.</th><th>Patient</th><th>Action</th></tr>
+{% for p in waiting %}<tr><td><b>#{{ p.number }}</b></td><td>{{ p.name }}</td>
+<td class="row"><a class="btn alt" href="/t/{{ p.code }}/print?auto=1" target="_blank">Reprint ticket</a>
+<form method="post" action="/staff/queue/cancel/{{ p.id }}" onsubmit="return confirm('Cancel ticket #{{ p.number }}?')"><button class="alt">Cancel</button></form></td></tr>
+{% else %}<tr><td colspan="3" class="muted">Nobody is waiting.</td></tr>{% endfor %}</table>
 {% endblock %}

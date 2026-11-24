@@ -22,9 +22,9 @@ CREATE TABLE IF NOT EXISTS queue (
     patient_id INT NOT NULL REFERENCES patients(patient_id),
     queue_number INT NOT NULL,
     queue_date DATE NOT NULL,
-    ticket_code VARCHAR(12) NOT NULL UNIQUE,   -- NEW: random code in the QR / ticket
+    ticket_code VARCHAR(12) NOT NULL UNIQUE,
     status VARCHAR(10) NOT NULL DEFAULT 'waiting'
-        CHECK (status IN ('waiting','called','serving','completed')),
+        CHECK (status IN ('waiting','called','serving','completed','cancelled')),
     time_registered TIMESTAMPTZ NOT NULL DEFAULT now(),
     time_called TIMESTAMPTZ,
     time_completed TIMESTAMPTZ,
@@ -40,3 +40,7 @@ ALTER TABLE login_attempts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE patients ENABLE ROW LEVEL SECURITY;
 ALTER TABLE queue ENABLE ROW LEVEL SECURITY;
+-- Migration for databases created before 'cancelled' existed (safe to re-run):
+ALTER TABLE queue DROP CONSTRAINT IF EXISTS queue_status_check;
+ALTER TABLE queue ADD CONSTRAINT queue_status_check
+    CHECK (status IN ('waiting','called','serving','completed','cancelled'));

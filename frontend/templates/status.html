@@ -1,17 +1,14 @@
 {% extends "base.html" %}
 {% block head %}<meta http-equiv="refresh" content="15">{% endblock %}
 {% block body %}
-<section class="card ticket" style="max-width:32rem;margin:1rem auto;text-align:center">
-<p class="muted">Queue ticket &middot; {{ t.date }} &middot; Code <b>{{ code }}</b></p>
+<div class="card" style="text-align:center"><span class="muted">Your queue number &middot; {{ t.date }} &middot; Code {{ code }}</span>
 <p class="big" style="font-size:4.5rem">#{{ t.number }}</p>
-{% if t.status == 'waiting' %}
-<p>Patients ahead of you: <b>{{ t.ahead }}</b><br>Estimated wait: about <b>{{ t.wait }}</b> minutes</p>
-{% elif t.status == 'called' %}<p class="ok big">It&rsquo;s your turn! Please proceed.</p>
+{% if t.status == 'waiting' %}<p>Patients ahead of you: <b>{{ t.ahead }}</b><br>Estimated wait: about <b>{{ t.wait }}</b> minutes</p>
+{% elif t.status == 'called' %}<p class="msg ok big" style="font-size:1.6rem">It's your turn. Please proceed to the clinic.</p>
 {% elif t.status == 'serving' %}<p>You are being served.</p>
-{% elif t.status == 'no_show' %}<p>You were called but did not arrive. Please ask the front desk for help.</p>
-{% elif t.status == 'cancelled' %}<p>This ticket was cancelled. Please ask the front desk if this is a mistake.</p>
+{% elif t.status == 'cancelled' %}<p class="msg err">This ticket was cancelled. Please ask the front desk for a new one.</p>
 {% else %}<p>Completed. Thank you!</p>{% endif %}
 <p class="muted">Now serving: <b>{{ '#' ~ t.now if t.now else '-' }}</b>. This page refreshes automatically.</p>
 {{ qr|safe }}
-<p><button onclick="window.print()" class="ghost" style="color:var(--teal-d);border-color:var(--teal)">Print ticket</button> <a href="/">Back to home</a></p></section>
+<p class="row" style="justify-content:center"><a class="btn" href="/t/{{ code }}/print?auto=1" target="_blank">Print ticket</a><a class="btn alt" href="/">Back</a></p></div>
 {% endblock %}

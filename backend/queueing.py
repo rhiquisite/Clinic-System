@@ -21,6 +21,7 @@ def _fmt(ts):
 
 
 def register(first, last, birth, sex, contact=None, address=None):
+    """Register a patient (re-using an existing record) and issue a ticket."""
     first, last = first.strip(), last.strip()
     if not first or not last:
         raise ValueError("First name and last name are required.")
@@ -33,16 +34,33 @@ def register(first, last, birth, sex, contact=None, address=None):
     day = today()
     code = "".join(secrets.choice(ALPHABET) for _ in range(8))
     with cursor() as cur:
-        cur.execute("INSERT INTO patients (first_name, last_name, birthdate, sex, contact_number, address) "
-                    "VALUES (%s,%s,%s,%s,%s,%s) RETURNING patient_id",
-                    (first, last, birth, sex, contact or None, address or None))
-        pid = cur.fetchone()[0]
+        cur.execute("SELECT patient_id FROM patients WHERE lower(first_name)=lower(%s) "
+                    "AND lower(last_name)=lower(%s) AND birthdate=%s", (first, last, birth))
+        row = cur.fetchone()
+        returning = row is not None
+        if returning:  # returning patient: no duplicate record
+            pid = row[0]
+            cur.execute("SELECT 1 FROM queue WHERE patient_id=%s AND queue_date=%s "
+                        "AND status IN ('waiting','called','serving')", (pid, day))
+            if cur.fetchone():
+                raise ValueError("This patient is already in today's queue.")
+            cur.execute("UPDATE patients SET contact_number=COALESCE(%s,contact_number), "
+                        "address=COALESCE(%s,address) WHERE patient_id=%s",
+                        (contact or None, address or None, pid))
+        else:
+            cur.execute("INSERT INTO patients (first_name, last_name, birthdate, sex, contact_number, address) "
+                        "VALUES (%s,%s,%s,%s,%s,%s) RETURNING patient_id",
+                        (first, last, birth, sex, contact or None, address or None))
+            pid = cur.fetchone()[0]
         cur.execute("SELECT pg_advisory_xact_lock(1001)")  # no duplicate numbers across computers
         cur.execute("SELECT COALESCE(MAX(queue_number),0)+1 FROM queue WHERE queue_date=%s", (day,))
         number = cur.fetchone()[0]
+        cur.execute("SELECT COUNT(*) FROM queue WHERE queue_date=%s AND status='waiting'", (day,))
+        ahead = cur.fetchone()[0]
         cur.execute("INSERT INTO queue (patient_id, queue_number, queue_date, ticket_code) "
                     "VALUES (%s,%s,%s,%s)", (pid, number, day, code))
-    return {"number": number, "code": code, "name": f"{first} {last}"}
+    return {"number": number, "code": code, "name": f"{first} {last}",
+            "ahead": ahead, "wait": ahead * AVG_MINUTES, "returning": returning}
 
 
 def call_next(user_id):
@@ -73,12 +91,21 @@ def advance(queue_id):
     return new
 
 
+def cancel(queue_id):
+    """Remove a waiting patient, or mark a called patient as a no-show."""
+    with cursor() as cur:
+        cur.execute("UPDATE queue SET status='cancelled', time_completed=now() "
+                    "WHERE queue_id=%s AND status IN ('waiting','called')", (queue_id,))
+        if cur.rowcount == 0:
+            raise ValueError("This ticket can't be cancelled.")
+
+
 def board():
     """(active, waiting) for today, both as lists of dicts."""
-    base = ("SELECT q.queue_id, q.queue_number, q.status, p.first_name || ' ' || p.last_name "
+    base = ("SELECT q.queue_id, q.queue_number, q.status, p.first_name || ' ' || p.last_name, q.ticket_code "
             "FROM queue q JOIN patients p ON p.patient_id = q.patient_id "
             "WHERE q.queue_date=%s AND q.status {} ORDER BY {}")
-    keys = ("id", "number", "status", "name")
+    keys = ("id", "number", "status", "name", "code")
     with cursor() as cur:
         cur.execute(base.format("IN ('called','serving')", "q.time_called"), (today(),))
         active = [dict(zip(keys, r)) for r in cur.fetchall()]
@@ -87,14 +114,30 @@ def board():
     return active, waiting
 
 
+def stats():
+    """Today's numbers for the dashboards."""
+    with cursor() as cur:
+        cur.execute("SELECT status, COUNT(*) FROM queue WHERE queue_date=%s GROUP BY status", (today(),))
+        c = dict(cur.fetchall())
+        cur.execute("SELECT COALESCE(AVG(EXTRACT(EPOCH FROM (time_called - time_registered)))/60, 0) "
+                    "FROM queue WHERE queue_date=%s AND time_called IS NOT NULL", (today(),))
+        avg = int(round(float(cur.fetchone()[0])))
+        cur.execute("SELECT (SELECT COUNT(*) FROM patients), (SELECT COUNT(*) FROM users WHERE is_active)")
+        pt, us = cur.fetchone()
+    g = lambda k: c.get(k, 0)
+    return {"waiting": g("waiting"), "active": g("called") + g("serving"), "completed": g("completed"),
+            "cancelled": g("cancelled"), "total": sum(c.values()), "avg_wait": avg,
+            "patients": pt, "users": us}
+
+
 def ticket(code):
     """Public, privacy-safe view of one ticket: numbers only, no names."""
     with cursor() as cur:
-        cur.execute("SELECT queue_number, queue_date, status FROM queue WHERE ticket_code=%s", (code,))
+        cur.execute("SELECT queue_number, queue_date, status, time_registered FROM queue WHERE ticket_code=%s", (code,))
         r = cur.fetchone()
         if not r:
             return None
-        t = {"number": r[0], "date": r[1], "status": r[2]}
+        t = {"number": r[0], "date": r[1], "status": r[2], "time": _fmt(r[3]), "ahead": 0, "wait": 0}
         if r[2] == "waiting":
             cur.execute("SELECT COUNT(*) FROM queue WHERE queue_date=%s AND status='waiting' "
                         "AND queue_number < %s", (r[1], r[0]))

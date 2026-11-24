@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% block body %}
-<h2>Queue History</h2>
-<form method="get"><input type="date" name="day" value="{{ day }}"> <button>Show</button> <a href="/history">Today</a></form>
-<p>Total: {{ rows|length }} &middot; Waiting: {{ counts.waiting }} &middot; Called: {{ counts.called }}
-&middot; Serving: {{ counts.serving }} &middot; Completed: {{ counts.completed }}</p>
+<h2>Queue history</h2>
+<form method="get"><input type="date" name="day" value="{{ day }}"> <button>Show</button> <a class="btn alt" href="/history">Today</a></form>
+<div class="grid"><div class="stat"><b>{{ rows|length }}</b><span>Total</span></div>
+<div class="stat"><b>{{ counts.waiting }}</b><span>Waiting</span></div>
+<div class="stat"><b>{{ counts.called + counts.serving }}</b><span>Called / serving</span></div>
+<div class="stat"><b>{{ counts.completed }}</b><span>Completed</span></div>
+<div class="stat"><b>{{ counts.cancelled }}</b><span>Cancelled</span></div></div>
 <table><tr><th>No.</th><th>Patient</th><th>Status</th><th>Registered</th><th>Called</th><th>Completed</th><th>Handled by</th></tr>
-{% for r in rows %}<tr><td>{{ r.number }}</td><td>{{ r.name }}</td><td>{{ r.status|capitalize }}</td>
+{% for r in rows %}<tr><td>{{ r.number }}</td><td>{{ r.name }}</td><td><span class="badge b-{{ r.status }}">{{ r.status|capitalize }}</span></td>
 <td>{{ r.registered }}</td><td>{{ r.called }}</td><td>{{ r.completed }}</td><td>{{ r.by }}</td></tr>
-{% else %}<tr><td colspan="7">No records for this date.</td></tr>{% endfor %}</table>
+{% else %}<tr><td colspan="7" class="muted">No records for this date.</td></tr>{% endfor %}</table>
 {% endblock %}
