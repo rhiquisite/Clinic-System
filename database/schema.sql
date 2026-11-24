@@ -44,3 +44,8 @@ ALTER TABLE queue ENABLE ROW LEVEL SECURITY;
 ALTER TABLE queue DROP CONSTRAINT IF EXISTS queue_status_check;
 ALTER TABLE queue ADD CONSTRAINT queue_status_check
     CHECK (status IN ('waiting','called','serving','completed','cancelled'));
+-- Migration for databases created before ticket codes existed (safe to re-run):
+ALTER TABLE queue ADD COLUMN IF NOT EXISTS ticket_code VARCHAR(12);
+UPDATE queue SET ticket_code = upper(substr(md5(random()::text || queue_id::text), 1, 8)) WHERE ticket_code IS NULL;
+ALTER TABLE queue ALTER COLUMN ticket_code SET NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS queue_ticket_code_key ON queue (ticket_code);
