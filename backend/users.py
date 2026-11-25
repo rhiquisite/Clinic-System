@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 import re
 import bcrypt
 from psycopg2 import errors
@@ -17,9 +19,14 @@ def _check_password(pw):
         raise ValueError("Password is too long (72 bytes maximum).")
 
 
+def _fingerprint(password_hash):
+    """Changes whenever the password changes -> old sessions stop matching."""
+    return hashlib.sha256(password_hash.encode()).hexdigest()[:16]
+
+
 def login(username, password):
     username = username.strip()
-    if not username or not password:
+    if not username or not password or len(username) > 50 or len(password.encode()) > 72:
         return None
     with cursor() as cur:
         cur.execute("SELECT user_id, username, password_hash, full_name, role, is_active "
@@ -27,16 +34,24 @@ def login(username, password):
         row = cur.fetchone()
     if row is None or not row[5]:
         return None
-    if not bcrypt.checkpw(password.encode()[:72], row[2].encode()):
+    try:
+        good = bcrypt.checkpw(password.encode(), row[2].encode())
+    except ValueError:
         return None
-    return {"user_id": row[0], "username": row[1], "full_name": row[3], "role": row[4]}
+    if not good:
+        return None
+    return {"user_id": row[0], "username": row[1], "full_name": row[3],
+            "role": row[4], "pv": _fingerprint(row[2])}
 
 
-def still_active(user_id):
+def session_valid(user_id, pv):
+    """True only if the account exists, is active, and the password is unchanged since login."""
+    if not isinstance(user_id, int):
+        return False
     with cursor() as cur:
-        cur.execute("SELECT is_active FROM users WHERE user_id = %s", (user_id,))
+        cur.execute("SELECT is_active, password_hash FROM users WHERE user_id = %s", (user_id,))
         row = cur.fetchone()
-    return bool(row and row[0])
+    return bool(row and row[0] and hmac.compare_digest(_fingerprint(row[1]), str(pv or "")))
 
 
 def list_users():
@@ -53,6 +68,8 @@ def create_user(username, password, full_name, role):
         raise ValueError("Username must be 3-30 letters, numbers, or underscores.")
     if not full_name:
         raise ValueError("Full name is required.")
+    if len(full_name) > 100:
+        raise ValueError("Full name must be 100 characters or fewer.")
     if role not in ("admin", "staff"):
         raise ValueError("Role must be admin or staff.")
     _check_password(password)

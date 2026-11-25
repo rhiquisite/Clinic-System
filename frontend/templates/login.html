@@ -1,7 +1,29 @@
 {% extends "base.html" %}
+{% block head %}<style>
+.pw{position:relative;display:block;margin-top:.25rem}
+.pw input{margin-top:0;padding-right:2.6rem}
+.pw .eye{position:absolute;right:.3rem;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mut);padding:.3rem;line-height:0}
+.pw .eye:hover{background:none;color:var(--ink)}
+.pw svg{width:1.3rem;height:1.3rem}
+</style>{% endblock %}
 {% block body %}
 <div class="card narrow"><h2>Staff sign in</h2>
-<form method="post"><label>Username <input name="username" required autofocus></label>
-<label>Password <input name="password" type="password" required></label>
+<form method="post"><label>Username <input name="username" required maxlength="50" autofocus autocomplete="username"></label>
+<label>Password
+<span class="pw"><input id="pw" name="password" type="password" required maxlength="72" autocomplete="current-password">
+<button type="button" class="eye" id="eye" aria-label="Show password" aria-pressed="false">
+<svg id="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+<svg id="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+</button></span></label>
 <button style="width:100%;margin-top:.5rem">Sign in</button></form></div>
+<script>
+document.getElementById('eye').addEventListener('click', function () {
+  var i = document.getElementById('pw'), show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  this.setAttribute('aria-pressed', show);
+  this.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  document.getElementById('eye-on').style.display = show ? 'none' : 'block';
+  document.getElementById('eye-off').style.display = show ? 'block' : 'none';
+});
+</script>
 {% endblock %}

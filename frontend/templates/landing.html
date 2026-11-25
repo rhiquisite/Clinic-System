@@ -77,8 +77,9 @@ footer a{color:#fff}
 </div>
 <div class="photo">
 <img src="/hero.jpg" alt="A doctor showing a patient information on a tablet">
-<div class="live" aria-live="polite">
-<small><i class="dot"></i>Now serving</small>
+<div {% if clinic.hero_image %}
+<img src="{{ clinic.hero_image }}" alt="A doctor showing a patient information on a tablet" referrerpolicy="no-referrer">
+{% endif %}l><i class="dot"></i>Now serving</small>
 <strong id="now">{% for p in active %}#{{ p.number }}{% if not loop.last %}, {% endif %}{% else %}&ndash;{% endfor %}</strong>
 <span><b id="wait">{{ waiting_count }}</b> waiting</span>
 </div></div>

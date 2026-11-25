@@ -50,11 +50,12 @@ main>form{background:#fff;border:1px solid var(--line);border-radius:10px;paddin
 <a href="/display" target="_blank">TV display</a>
 <span class="who">{{ u.full_name }} ({{ u.role }})</span>
 <form method="post" action="/logout" style="margin:0"><button class="alt">Log out</button></form>
-{% else %}<a href="/">Home</a><a href="/staff/login">Staff login</a>{% endif %}
+{% else %}<a href="/">Home</a>{% endif %}
 </header>
 <main>
 {% set msg = request.query_params.get('msg') %}
 {% if msg %}<p class="msg {{ 'ok' if request.query_params.get('ok') else 'err' }}">{{ msg }}</p>{% endif %}
+{% if error %}<p class="msg err">{{ error }}</p>{% endif %}
 {% block body %}{% endblock %}
 </main>
 </body></html>

@@ -11,12 +11,12 @@
 {% else %}
 <div class="card"><h2>Register patient</h2><p class="muted">A queue number and ticket are created automatically. Returning patients are matched by name and birthdate.</p>
 <form method="post">
-<div class="grid"><label>First name <input name="first" required autofocus></label>
-<label>Last name <input name="last" required></label>
-<label>Birthdate <input name="birth" type="date" required></label>
-<label>Sex <select name="sex"><option>Male</option><option>Female</option></select></label>
-<label>Contact number (optional) <input name="contact"></label>
-<label>Address (optional) <input name="address"></label></div>
+<div class="grid"><label>First name <input name="first" required autofocus maxlength="50" value="{{ form.first }}"></label>
+<label>Last name <input name="last" required maxlength="50" value="{{ form.last }}"></label>
+<label>Birthdate <input name="birth" type="date" required min="1900-01-01" value="{{ form.birth }}"></label>
+<label>Sex <select name="sex"><option>Male</option><option {{ 'selected' if form.sex == 'Female' }}>Female</option></select></label>
+<label>Contact number (optional) <input name="contact" maxlength="20" value="{{ form.contact }}"></label>
+<label>Address (optional) <input name="address" maxlength="255" value="{{ form.address }}"></label></div>
 <button>Register and issue ticket</button></form></div>
 {% endif %}
 {% endblock %}
