@@ -21,9 +21,9 @@ T = Jinja2Templates(os.path.join(os.path.dirname(__file__), "..", "frontend", "t
 
 # Edit these for the clinic (later: make them admin-editable).
 T.env.globals["clinic"] = {
-    "name": os.getenv("CLINIC_NAME", "Your Clinic"),
+    "name": os.getenv("CLINIC_NAME", "Marikina City Clinic"),
     "hours": "Mon-Sat, 8:00 AM - 5:00 PM",
-    "address": "Your clinic address here",
+    "address": "Calumpang, Marikina City, Metro Manila, 1801",
     "services": ["General consultation", "Check-ups", "Vaccinations"],
     "announcements": ["Please keep your ticket QR code to track your turn."],
 }
