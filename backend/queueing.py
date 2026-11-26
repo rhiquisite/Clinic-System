@@ -1,14 +1,13 @@
 """Queue logic. The database is the single source of truth (ordered by queue_number),
 so several staff computers always see the same FIFO queue."""
-import re
 import secrets
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from backend import validators as v
 from backend.db import cursor
 
 PH = ZoneInfo("Asia/Manila")
 AVG_MINUTES = 10  # rough minutes per patient, used for the wait estimate
-MAX_ACTIVE = 2  # most patients that can be "called" or "serving" at the same time
 NEXT = {"called": "serving", "serving": "completed"}
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
@@ -23,25 +22,14 @@ def _fmt(ts):
 
 def register(first, last, birth, sex, contact=None, address=None):
     """Register a patient (re-using an existing record) and issue a ticket."""
-    first, last = first.strip(), last.strip()
-    if not first or not last:
-        raise ValueError("First name and last name are required.")
-    if len(first) > 50 or len(last) > 50:
-        raise ValueError("Names must be 50 characters or fewer.")
+    day = today()
+    first = v.name(first, "First name")
+    last = v.name(last, "Last name")
     if sex not in ("Male", "Female"):
         raise ValueError("Sex must be Male or Female.")
-    if birth > today():
-        raise ValueError("Birthdate cannot be in the future.")
-    if birth.year < 1900:
-        raise ValueError("Enter a valid birthdate.")
-    if contact:
-        if len(contact) > 20:
-            raise ValueError("Contact number must be 20 characters or fewer.")
-        if not re.fullmatch(r"[0-9+\- ]+", contact) or len(re.sub(r"\D", "", contact)) < 7:
-            raise ValueError("Contact number must have at least 7 digits.")
-    if address and len(address) > 255:
-        raise ValueError("Address must be 255 characters or fewer.")
-    day = today()
+    v.birthdate(birth, day)
+    contact = v.contact(contact)
+    address = v.address(address)
     code = "".join(secrets.choice(ALPHABET) for _ in range(8))
     with cursor() as cur:
         cur.execute("SELECT patient_id FROM patients WHERE lower(first_name)=lower(%s) "
@@ -56,11 +44,11 @@ def register(first, last, birth, sex, contact=None, address=None):
                 raise ValueError("This patient is already in today's queue.")
             cur.execute("UPDATE patients SET contact_number=COALESCE(%s,contact_number), "
                         "address=COALESCE(%s,address) WHERE patient_id=%s",
-                        (contact or None, address or None, pid))
+                        (contact, address, pid))
         else:
             cur.execute("INSERT INTO patients (first_name, last_name, birthdate, sex, contact_number, address) "
                         "VALUES (%s,%s,%s,%s,%s,%s) RETURNING patient_id",
-                        (first, last, birth, sex, contact or None, address or None))
+                        (first, last, birth, sex, contact, address))
             pid = cur.fetchone()[0]
         cur.execute("SELECT pg_advisory_xact_lock(1001)")  # no duplicate numbers across computers
         cur.execute("SELECT COALESCE(MAX(queue_number),0)+1 FROM queue WHERE queue_date=%s", (day,))
@@ -74,14 +62,8 @@ def register(first, last, birth, sex, contact=None, address=None):
 
 
 def call_next(user_id):
-    """Front of the FIFO queue -> called, but never more than MAX_ACTIVE called/serving at once."""
+    """Front of the FIFO queue -> called. SKIP LOCKED stops two staff calling the same patient."""
     with cursor() as cur:
-        cur.execute("SELECT pg_advisory_xact_lock(1002)")  # so two staff can't both slip past the cap
-        cur.execute("SELECT COUNT(*) FROM queue WHERE queue_date=%s AND status IN ('called','serving')",
-                    (today(),))
-        if cur.fetchone()[0] >= MAX_ACTIVE:
-            raise ValueError(f"Only {MAX_ACTIVE} patients can be called or served at a time. "
-                             "Complete or cancel one first.")
         cur.execute("SELECT q.queue_id, q.queue_number, p.first_name || ' ' || p.last_name "
                     "FROM queue q JOIN patients p ON p.patient_id = q.patient_id "
                     "WHERE q.queue_date=%s AND q.status='waiting' "
@@ -98,9 +80,7 @@ def advance(queue_id):
     with cursor() as cur:
         cur.execute("SELECT status FROM queue WHERE queue_id=%s FOR UPDATE", (queue_id,))
         row = cur.fetchone()
-        if row is None:
-            raise ValueError("This queue entry no longer exists.")
-        if row[0] not in NEXT:
+        if row is None or row[0] not in NEXT:
             raise ValueError("This patient's status can't be advanced.")
         new = NEXT[row[0]]
         cur.execute("UPDATE queue SET status=%s, time_completed = "
