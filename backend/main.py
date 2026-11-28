@@ -9,16 +9,19 @@ import psycopg2
 import segno
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
 from backend import patients, queueing as qs, users
-from backend.hero import DATA as HERO
 
 app = FastAPI()
 app.add_middleware(SessionMiddleware, secret_key=os.environ["SECRET_KEY"],
                    max_age=1800, same_site="lax", https_only=os.getenv("HTTPS_ONLY") == "1")
-T = Jinja2Templates(os.path.join(os.path.dirname(__file__), "..", "frontend", "templates"))
+FRONTEND = os.path.join(os.path.dirname(__file__), "..", "frontend")
+T = Jinja2Templates(os.path.join(FRONTEND, "templates"))
+app.mount("/img", StaticFiles(directory=os.path.join(FRONTEND, "img"), check_dir=False), name="img")
+HERO_FILE = "hero.jpg"  # put your photo at frontend/img/hero.jpg
 
 # Edit these for the clinic (later: make them admin-editable).
 T.env.globals["clinic"] = {
@@ -26,6 +29,7 @@ T.env.globals["clinic"] = {
     "hours": "Mon-Sat, 8:00 AM - 5:00 PM",
     "address": "Calumpang, Marikina City, Metro Manila, 1801",
     "services": ["General consultation", "Check-ups", "Vaccinations"],
+    "hero": os.getenv("HERO_IMAGE_URL") or ("/img/" + HERO_FILE if os.path.exists(os.path.join(FRONTEND, "img", HERO_FILE)) else ""),
     "announcements": ["Please keep your ticket QR code to track your turn."],
 }
 STATUSES = ("waiting", "called", "serving", "completed", "cancelled")
@@ -68,11 +72,6 @@ staff_only, admin_only, any_user = need("staff"), need("admin"), need("staff", "
 def landing(request: Request):
     active, waiting = qs.board()
     return page(request, "landing.html", active=active, waiting_count=len(waiting))
-
-
-@app.get("/hero.jpg")
-def hero():
-    return Response(HERO, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/api/board")
