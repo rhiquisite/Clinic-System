@@ -29,14 +29,9 @@ h1{font-size:clamp(2.2rem,4.6vw,3.5rem);line-height:1.08;margin:0 0 1rem;font-we
 .hint{font-size:.9rem;color:var(--muted);margin:.75rem 0 0}
 .msg{max-width:30rem;padding:.6rem .9rem;border-radius:8px;margin:0 0 1rem;font-weight:600;background:#fdecea;color:#a3281b}
 .msg.ok{background:#e6f4ea;color:#1e6b36}
-/* Photo box: has its own gradient + cross, so it still looks good if the image is missing */
 .photo{position:relative}
-.frame{position:relative;width:100%;aspect-ratio:4/3.4;border-radius:20px;overflow:hidden;
-  background:linear-gradient(135deg,var(--teal) 0%,#37a3a9 55%,var(--peach) 120%)}
-.frame::before,.frame::after{content:"";position:absolute;left:50%;top:50%;background:rgba(255,255,255,.85);border-radius:8px;transform:translate(-50%,-50%)}
-.frame::before{width:34%;height:9%}.frame::after{width:9%;height:34%}
-.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1}
-.live{position:absolute;left:-1.5rem;bottom:1.75rem;z-index:2;background:#fff;border-radius:14px;padding:1rem 1.4rem;box-shadow:0 12px 32px rgba(20,50,58,.18);min-width:13rem}
+.photo img{display:block;width:100%;height:auto;border-radius:20px;aspect-ratio:4/3.4;object-fit:cover}
+.live{position:absolute;left:-1.5rem;bottom:1.75rem;background:#fff;border-radius:14px;padding:1rem 1.4rem;box-shadow:0 12px 32px rgba(20,50,58,.18);min-width:13rem}
 .live small{display:flex;align-items:center;gap:.5rem;color:var(--muted);font-weight:600}
 .dot{width:.6rem;height:.6rem;border-radius:50%;background:#2fb26a;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35}}
@@ -65,8 +60,7 @@ footer a{color:#fff}
 <a class="brand" href="/">{{ clinic.name }}</a>
 <nav aria-label="Main"><ul>
 <li><a href="#top">Home</a></li><li><a href="#services">Services</a></li>
-<li><a href="#how">How it works</a></li><li><a href="#visit">Hours &amp; location</a></li>
-<li><a href="/staff/login">Staff login</a></li></ul></nav>
+<li><a href="#how">How it works</a></li><li><a href="#visit">Hours &amp; location</a></li></ul></nav>
 </div></header>
 
 <main id="top">
@@ -77,14 +71,12 @@ footer a{color:#fff}
 <h1>See your place in line, from anywhere in the clinic.</h1>
 <p class="lead">Get a ticket at the front desk, then follow your number on your phone. No need to keep asking how many patients are ahead.</p>
 <form class="check" method="post" action="/check">
-<input name="code" placeholder="Enter ticket code" aria-label="Ticket code" required autocomplete="off" maxlength="12" pattern="[A-Za-z0-9]{4,12}" title="Letters and numbers only">
+<input name="code" placeholder="Enter ticket code" aria-label="Ticket code" required autocomplete="off" maxlength="12">
 <button class="btn">Check my queue</button></form>
 <p class="hint">You can also scan the QR code printed on your ticket.</p>
 </div>
 <div class="photo">
-<div class="frame">
-<img src="/static/hero.jpg" alt="A doctor showing a patient information on a tablet" loading="eager" onerror="this.remove()">
-</div>
+<img src="/hero.jpg" alt="A doctor showing a patient information on a tablet">
 <div class="live" aria-live="polite">
 <small><i class="dot"></i>Now serving</small>
 <strong id="now">{% for p in active %}#{{ p.number }}{% if not loop.last %}, {% endif %}{% else %}&ndash;{% endfor %}</strong>

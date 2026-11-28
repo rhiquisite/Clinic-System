@@ -8,24 +8,17 @@ load_dotenv()
 import psycopg2
 import segno
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
 from backend import patients, queueing as qs, users
-
-BASE = os.path.dirname(__file__)
+from backend.hero import DATA as HERO
 
 app = FastAPI()
 app.add_middleware(SessionMiddleware, secret_key=os.environ["SECRET_KEY"],
                    max_age=1800, same_site="lax", https_only=os.getenv("HTTPS_ONLY") == "1")
-T = Jinja2Templates(os.path.join(BASE, "..", "frontend", "templates"))
-
-# Images/CSS live in frontend/static (e.g. frontend/static/hero.jpg -> /static/hero.jpg).
-# check_dir=False so the app still starts if the folder is missing.
-app.mount("/static", StaticFiles(directory=os.path.join(BASE, "..", "frontend", "static"),
-                                 check_dir=False), name="static")
+T = Jinja2Templates(os.path.join(os.path.dirname(__file__), "..", "frontend", "templates"))
 
 # Edit these for the clinic (later: make them admin-editable).
 T.env.globals["clinic"] = {
@@ -77,12 +70,15 @@ def landing(request: Request):
     return page(request, "landing.html", active=active, waiting_count=len(waiting))
 
 
+@app.get("/hero.jpg")
+def hero():
+    return Response(HERO, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"})
+
+
 @app.get("/api/board")
 def api_board():
-    """Numbers only (no names) - polled by the landing page."""
     active, waiting = qs.board()
-    return JSONResponse({"now": [p["number"] for p in active], "waiting": len(waiting)},
-                        headers={"Cache-Control": "no-store"})
+    return JSONResponse({"now": [p["number"] for p in active], "waiting": len(waiting)})
 
 
 @app.post("/check")
@@ -158,25 +154,20 @@ def dashboard(request: Request, u=Depends(any_user)):
 # ---------- staff ----------
 @app.get("/staff/register")
 def register_form(request: Request, u=Depends(staff_only)):
-    return page(request, "register.html", result=None, form={}, error=None)
+    return page(request, "register.html", result=None)
 
 
 @app.post("/staff/register")
 def register_submit(request: Request, u=Depends(staff_only), first: str = Form(""),
                     last: str = Form(""), birth: str = Form(""), sex: str = Form("Male"),
                     contact: str = Form(""), address: str = Form("")):
-    form = {"first": first, "last": last, "birth": birth, "sex": sex,
-            "contact": contact, "address": address}
     try:
-        try:
-            b = datetime.strptime(birth, "%Y-%m-%d").date()
-        except ValueError:
-            raise ValueError("Enter a valid birthdate.")
-        result = qs.register(first, last, b, sex, contact, address)
+        b = datetime.strptime(birth, "%Y-%m-%d").date()
+        result = qs.register(first, last, b, sex, contact.strip(), address.strip())
     except ValueError as e:
-        # Show the error on the same page and keep what the staff already typed.
-        return page(request, "register.html", result=None, form=form, error=str(e))
-    return page(request, "register.html", result=result, form={}, error=None)
+        msg = "Enter a valid birthdate." if "does not match" in str(e) else str(e)
+        return back("/staff/register", msg)
+    return page(request, "register.html", result=result)
 
 
 @app.get("/staff/queue")
@@ -218,15 +209,18 @@ def history(request: Request, day: str = "", u=Depends(any_user)):
         d = datetime.strptime(day, "%Y-%m-%d").date() if day else qs.today()
     except ValueError:
         return back("/history", "Date must look like 2026-11-12.")
+    if d > qs.today():
+        return back("/history", "Future dates are not allowed.")
     rows = qs.history(d)
     counts = {s: sum(r["status"] == s for r in rows) for s in STATUSES}
-    return page(request, "history.html", rows=rows, counts=counts, day=d.isoformat())
+    return page(request, "history.html", rows=rows, counts=counts,
+                day=d.isoformat(), today=qs.today().isoformat())
 
 
 # ---------- admin ----------
 @app.get("/admin/patients")
-def patients_screen(request: Request, q: str = "", u=Depends(admin_only)):
-    return page(request, "patients.html", rows=patients.search(q[:100]), q=q[:100])
+def patients_screen(request: Request, q: str = "", sex: str = "", u=Depends(admin_only)):
+    return page(request, "patients.html", rows=patients.search(q, sex), q=q, sex=sex)
 
 
 @app.post("/admin/patients/{pid}/delete")

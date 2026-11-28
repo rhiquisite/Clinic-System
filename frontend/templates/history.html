@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block body %}
 <h2>Queue history</h2>
-<form method="get"><input type="date" name="day" value="{{ day }}"> <button>Show</button> <a class="btn alt" href="/history">Today</a></form>
+<form method="get"><input type="date" name="day" value="{{ day }}" max="{{ today }}" onchange="if(this.value && this.value <= this.max) this.form.submit()"> <a class="btn alt" href="/history">Today</a></form>
 <div class="grid"><div class="stat"><b>{{ rows|length }}</b><span>Total</span></div>
 <div class="stat"><b>{{ counts.waiting }}</b><span>Waiting</span></div>
 <div class="stat"><b>{{ counts.called + counts.serving }}</b><span>Called / serving</span></div>

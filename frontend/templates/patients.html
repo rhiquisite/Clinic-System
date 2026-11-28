@@ -1,7 +1,14 @@
 {% extends "base.html" %}
 {% block body %}
 <h2>Patient Records</h2>
-<form method="get"><input name="q" value="{{ q }}" placeholder="Search by name"> <button>Search</button> <a href="/admin/patients">Show all</a></form>
+<form method="get" id="pf">
+<input name="q" id="q" value="{{ q }}" placeholder="Search name or contact number" style="min-width:260px" autofocus
+ onfocus="var v=this.value;this.value='';this.value=v" oninput="clearTimeout(window.t);window.t=setTimeout(function(){document.getElementById('pf').submit()},400)">
+<select name="sex" onchange="this.form.submit()">
+<option value="">All sexes</option>
+<option {{ 'selected' if sex == 'Male' }}>Male</option>
+<option {{ 'selected' if sex == 'Female' }}>Female</option></select>
+<a class="btn alt" href="/admin/patients">Clear</a></form>
 <p>{{ rows|length }} patient(s) shown (max 100)</p>
 <table><tr><th>Patient</th><th>Birthdate</th><th>Sex</th><th>Contact</th><th>Visits</th><th></th></tr>
 {% for p in rows %}<tr><td>{{ p.first }} {{ p.last }}</td><td>{{ p.birthdate }}</td><td>{{ p.sex }}</td>
