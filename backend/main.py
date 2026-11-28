@@ -29,7 +29,7 @@ T.env.globals["clinic"] = {
     "hours": "Mon-Sat, 8:00 AM - 5:00 PM",
     "address": "Calumpang, Marikina City, Metro Manila, 1801",
     "services": ["General consultation", "Check-ups", "Vaccinations"],
-    "hero": os.getenv("HERO_IMAGE_URL") or ("/img/" + HERO_FILE if os.path.exists(os.path.join(FRONTEND, "img", HERO_FILE)) else ""),
+    "hero": ("/img/" + HERO_FILE) if os.path.exists(os.path.join(FRONTEND, "img", HERO_FILE)) else os.getenv("HERO_IMAGE_URL", ""),
     "announcements": ["Please keep your ticket QR code to track your turn."],
 }
 STATUSES = ("waiting", "called", "serving", "completed", "cancelled")
