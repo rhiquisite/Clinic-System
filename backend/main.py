@@ -19,7 +19,10 @@ from backend import patients, queueing as qs, users
 app = FastAPI()
 app.add_middleware(SessionMiddleware, secret_key=os.environ["SECRET_KEY"],
                    max_age=1800, same_site="lax", https_only=os.getenv("HTTPS_ONLY") == "1")
-T = Jinja2Templates(os.path.join(os.path.dirname(__file__), "..", "frontend", "templates"))
+FRONTEND = os.path.join(os.path.dirname(__file__), "..", "frontend")
+HERO_PATH = os.path.join(FRONTEND, "img", "hero.jpg")
+MAX_ACTIVE = qs.MAX_ACTIVE
+T = Jinja2Templates(os.path.join(FRONTEND, "templates"))
 
 # Edit these for the clinic (later: make them admin-editable).
 T.env.globals["clinic"] = {
@@ -27,7 +30,8 @@ T.env.globals["clinic"] = {
     "hours": "Mon-Sat, 8:00 AM - 5:00 PM",
     "address": "Calumpang, Marikina City, Metro Manila, 1801",
     "services": ["General consultation", "Check-ups", "Vaccinations"],
-    "hero": os.getenv("HERO_IMAGE_URL", ""),  # public image link; empty = built-in illustration
+    # frontend/img/hero.jpg if present, else HERO_IMAGE_URL, else the built-in illustration
+    "hero": "/hero.jpg" if os.path.exists(HERO_PATH) else os.getenv("HERO_IMAGE_URL", ""),
     "announcements": ["Please keep your ticket QR code to track your turn."],
 }
 STATUSES = ("waiting", "called", "serving", "completed", "cancelled")
@@ -88,6 +92,16 @@ staff_only, admin_only, any_user = need("staff"), need("admin"), need("staff", "
 def landing(request: Request):
     active, waiting = qs.board()
     return page(request, "landing.html", active=active, waiting_count=len(waiting))
+
+
+@app.get("/hero.jpg", include_in_schema=False)
+def hero():
+    try:
+        with open(HERO_PATH, "rb") as f:
+            return Response(f.read(), media_type="image/jpeg",
+                            headers={"Cache-Control": "public, max-age=86400"})
+    except OSError:
+        raise HTTPException(404)
 
 
 @app.get("/api/board")
@@ -188,12 +202,15 @@ def register_submit(request: Request, u=Depends(staff_only), first: str = Form("
 @app.get("/staff/queue")
 def queue_screen(request: Request, u=Depends(staff_only)):
     active, waiting = qs.board()
-    return page(request, "queue.html", active=active, waiting=waiting)
+    return page(request, "queue.html", active=active, waiting=waiting, max_active=MAX_ACTIVE)
 
 
 @app.post("/staff/queue/call")
 def call_next(u=Depends(staff_only)):
-    p = qs.call_next(u["user_id"])
+    try:
+        p = qs.call_next(u["user_id"])
+    except ValueError as e:
+        return back("/staff/queue", str(e))
     if p is None:
         return back("/staff/queue", "No patients are waiting.")
     return back("/staff/queue", f"Now calling #{p['number']} {p['name']}", ok=True)

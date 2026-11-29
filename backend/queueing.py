@@ -8,6 +8,7 @@ from backend.db import cursor
 
 PH = ZoneInfo("Asia/Manila")
 AVG_MINUTES = 10  # rough minutes per patient, used for the wait estimate
+MAX_ACTIVE = 2  # max patients called/being served at once
 NEXT = {"called": "serving", "serving": "completed"}
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
@@ -64,6 +65,10 @@ def register(first, last, birth, sex, contact=None, address=None):
 def call_next(user_id):
     """Front of the FIFO queue -> called. SKIP LOCKED stops two staff calling the same patient."""
     with cursor() as cur:
+        cur.execute("SELECT pg_advisory_xact_lock(1002)")  # serialise calls so the limit can't be beaten
+        cur.execute("SELECT COUNT(*) FROM queue WHERE queue_date=%s AND status IN ('called','serving')", (today(),))
+        if cur.fetchone()[0] >= MAX_ACTIVE:
+            raise ValueError(f"Maximum of {MAX_ACTIVE} patients reached. Complete or cancel one first.")
         cur.execute("SELECT q.queue_id, q.queue_number, p.first_name || ' ' || p.last_name "
                     "FROM queue q JOIN patients p ON p.patient_id = q.patient_id "
                     "WHERE q.queue_date=%s AND q.status='waiting' "
