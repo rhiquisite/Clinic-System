@@ -14,7 +14,8 @@
 {% for p in rows %}<tr><td>{{ p.first }} {{ p.last }}</td><td>{{ p.birthdate }}</td><td>{{ p.sex }}</td>
 <td>{{ p.contact or '-' }}</td><td>{{ p.visits }}</td>
 <td><form method="post" action="/admin/patients/{{ p.id }}/delete"
-onsubmit="return confirm('Delete {{ p.first }} {{ p.last }} and their {{ p.visits }} queue record(s)? This cannot be undone.')">
+data-msg="Delete {{ p.first }} {{ p.last }} and their {{ p.visits }} queue record(s)? This cannot be undone."
+onsubmit="return confirm(this.dataset.msg)">
 <button>Delete</button></form></td></tr>
 {% else %}<tr><td colspan="6">No patients found.</td></tr>{% endfor %}</table>
 {% endblock %}

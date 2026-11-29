@@ -194,7 +194,7 @@ def dashboard(request: Request, u=Depends(any_user)):
 # ---------- staff ----------
 @app.get("/staff/register")
 def register_form(request: Request, u=Depends(staff_only)):
-    return page(request, "register.html", result=None)
+    return page(request, "register.html", result=None, form={})
 
 
 @app.post("/staff/register")
@@ -206,7 +206,8 @@ def register_submit(request: Request, u=Depends(staff_only), first: str = Form("
         result = qs.register(first, last, b, sex, contact.strip(), address.strip())
     except ValueError as e:
         msg = "Enter a valid birthdate." if "does not match" in str(e) else str(e)
-        return back("/staff/register", msg)
+        form = {"first": first, "last": last, "birth": birth, "sex": sex, "contact": contact, "address": address}
+        return page(request, "register.html", result=None, form=form, error=msg)
     return page(request, "register.html", result=result)
 
 
