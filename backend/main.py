@@ -36,11 +36,6 @@ T.env.globals["clinic"] = {
 }
 STATUSES = ("waiting", "called", "serving", "completed", "cancelled")
 
-FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-           '<rect width="64" height="64" rx="14" fill="#0b7a83"/>'
-           '<path d="M26 14h12v12h12v12H38v12H26V38H14V26h12z" fill="#fff"/></svg>')
-
-
 def page(request, name, **ctx):
     return T.TemplateResponse(request, name, ctx)
 
@@ -66,11 +61,27 @@ async def http_error(request: Request, exc: StarletteHTTPException):
     return await http_exception_handler(request, exc)
 
 
-@app.get("/favicon.svg", include_in_schema=False)
+def _img(name, mime):
+    try:
+        with open(os.path.join(FRONTEND, "img", name), "rb") as f:
+            return Response(f.read(), media_type=mime, headers={"Cache-Control": "public, max-age=86400"})
+    except OSError:
+        raise HTTPException(404)
+
+
+@app.get("/logo.png", include_in_schema=False)
+def logo():
+    return _img("logo.png", "image/png")
+
+
+@app.get("/favicon.png", include_in_schema=False)
+def favicon_png():
+    return _img("favicon.png", "image/png")
+
+
 @app.get("/favicon.ico", include_in_schema=False)
-def favicon():
-    return Response(FAVICON, media_type="image/svg+xml",
-                    headers={"Cache-Control": "public, max-age=86400"})
+def favicon_ico():
+    return _img("favicon.ico", "image/x-icon")
 
 
 # ---------- access control ----------
