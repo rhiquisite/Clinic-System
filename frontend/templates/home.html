@@ -9,7 +9,7 @@
 <div class="stat"><b>{{ s.completed }}</b><span>Completed</span></div>
 <div class="stat"><b>{{ s.cancelled }}</b><span>Cancelled</span></div>
 <div class="stat"><b>{{ s.avg_wait }} min</b><span>Average wait</span></div></div>
-<div class="card"><span class="muted">Now serving</span>
+<div class="card serving"><span class="muted">Now serving</span>
 <p class="big">{% for p in active %}#{{ p.number }} {% else %}-{% endfor %}</p>
 <span class="muted">Next in line: {% if waiting %}#{{ waiting[0].number }} {{ waiting[0].name }}{% else %}nobody waiting{% endif %}</span></div>
 {% if u.role == 'staff' %}
