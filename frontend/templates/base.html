@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ clinic.name }}</title>{% block head %}{% endblock %}
+<title>{{ clinic.name }}</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">{% block head %}{% endblock %}
 <style>
 :root{--ink:#17324d;--acc:#1f5fbf;--accd:#174a96;--bg:#f4f6f8;--line:#dbe2ea;--mut:#60708a;--ok:#1e8449;--bad:#c0392b;--amb:#b7791f}
 *{box-sizing:border-box}
@@ -8,7 +9,8 @@ body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(
 header{background:var(--ink);color:#fff;padding:.6rem 1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem}
 header a{color:#cfe0f5;text-decoration:none;padding:.4rem .75rem;border-radius:8px}
 header a:hover,header a.on{background:rgba(255,255,255,.14);color:#fff}
-header .brand{font-weight:700;font-size:1.1rem;color:#fff;margin-right:auto}
+header .brand{font-weight:700;font-size:1.1rem;color:#fff;margin-right:auto;display:flex;align-items:center;gap:.5rem}
+header .brand img{width:26px;height:26px;display:block}
 header .who{color:#9db4d0;font-size:.9rem;margin-left:.5rem}
 main{max-width:1000px;margin:1.25rem auto;padding:0 1rem}
 h1,h2,h3{margin:.2rem 0 .7rem}
@@ -39,7 +41,7 @@ main>form{background:#fff;border:1px solid var(--line);border-radius:10px;paddin
 </style>
 </head><body>
 {% set u = request.session.get('user') %}{% set path = request.url.path %}
-<header><a class="brand" href="{{ '/dashboard' if u else '/' }}">{{ clinic.name }}</a>
+<header><a class="brand" href="{{ '/dashboard' if u else '/' }}"><img src="/favicon.svg" alt="">{{ clinic.name }}</a>
 {% if u %}
 <a href="/dashboard" class="{{ 'on' if path=='/dashboard' }}">Dashboard</a>
 {% if u.role == 'staff' %}<a href="/staff/register" class="{{ 'on' if path=='/staff/register' }}">Register</a>

@@ -8,9 +8,10 @@ load_dotenv()
 import psycopg2
 import segno
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
-from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from backend import patients, queueing as qs, users
@@ -18,10 +19,7 @@ from backend import patients, queueing as qs, users
 app = FastAPI()
 app.add_middleware(SessionMiddleware, secret_key=os.environ["SECRET_KEY"],
                    max_age=1800, same_site="lax", https_only=os.getenv("HTTPS_ONLY") == "1")
-FRONTEND = os.path.join(os.path.dirname(__file__), "..", "frontend")
-T = Jinja2Templates(os.path.join(FRONTEND, "templates"))
-app.mount("/img", StaticFiles(directory=os.path.join(FRONTEND, "img"), check_dir=False), name="img")
-HERO_FILE = "hero.jpg"  # put your photo at frontend/img/hero.jpg
+T = Jinja2Templates(os.path.join(os.path.dirname(__file__), "..", "frontend", "templates"))
 
 # Edit these for the clinic (later: make them admin-editable).
 T.env.globals["clinic"] = {
@@ -29,10 +27,14 @@ T.env.globals["clinic"] = {
     "hours": "Mon-Sat, 8:00 AM - 5:00 PM",
     "address": "Calumpang, Marikina City, Metro Manila, 1801",
     "services": ["General consultation", "Check-ups", "Vaccinations"],
-    "hero": ("/img/" + HERO_FILE) if os.path.exists(os.path.join(FRONTEND, "img", HERO_FILE)) else os.getenv("HERO_IMAGE_URL", ""),
+    "hero": os.getenv("HERO_IMAGE_URL", ""),  # public image link; empty = built-in illustration
     "announcements": ["Please keep your ticket QR code to track your turn."],
 }
 STATUSES = ("waiting", "called", "serving", "completed", "cancelled")
+
+FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+           '<rect width="64" height="64" rx="14" fill="#0b7a83"/>'
+           '<path d="M26 14h12v12h12v12H38v12H26V38H14V26h12z" fill="#fff"/></svg>')
 
 
 def page(request, name, **ctx):
@@ -51,6 +53,20 @@ def qr_for(request, code):
 def db_down(request, exc):
     print("DB ERROR:", exc)
     return PlainTextResponse("Can't reach the database. Please try again shortly.", status_code=503)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException):
+    if exc.status_code == 404:  # friendly page; other codes (e.g. 303 login redirects) keep default behavior
+        return T.TemplateResponse(request, "404.html", {}, status_code=404)
+    return await http_exception_handler(request, exc)
+
+
+@app.get("/favicon.svg", include_in_schema=False)
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return Response(FAVICON, media_type="image/svg+xml",
+                    headers={"Cache-Control": "public, max-age=86400"})
 
 
 # ---------- access control ----------
