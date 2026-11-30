@@ -97,12 +97,12 @@ footer a{color:#fff}
 </div></div>
 
 <section id="services"><div class="wrap">
-<h2>Our services</h2><p class="sub">Walk in during clinic hours. Patients are served in the order they register.</p>
+<h2>Our Services</h2><p class="sub">Walk in during clinic hours. Patients are served in the order they register.</p>
 <div class="services">{% for s in clinic.services %}<div>{{ s }}</div>{% endfor %}</div>
 </div></section>
 
 <section id="how" class="steps"><div class="wrap">
-<h2>How the queue works</h2><p class="sub">First in, first out. Whoever registers first is called first.</p>
+<h2>How the Queue Works</h2><p class="sub">Whoever is registered first is called first.</p>
 <ol>
 <li><b>Register at the front desk</b><p>Staff record your basic details and give you a queue number.</p></li>
 <li><b>Keep your ticket</b><p>Your ticket has a code and a QR code you can scan with your phone camera.</p></li>
@@ -117,7 +117,7 @@ footer a{color:#fff}
 </main>
 
 <footer><div class="wrap"><span>&copy; {{ clinic.name }}</span>
-<span>Queue numbers are shown without patient names to protect privacy.</span></div></footer>
+<span>From registration to recovery, one line at a time.</span></div></footer>
 
 <script>
 async function tick(){try{const r=await fetch('/api/board',{cache:'no-store'});if(!r.ok)return;const d=await r.json();
