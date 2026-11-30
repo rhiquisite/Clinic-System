@@ -24,7 +24,28 @@ body{margin:0;font-family:Figtree,"Segoe UI",system-ui,sans-serif;background:var
 .facts b{color:#fff;font-weight:600}
 
 /* form panel */
-.panel{display:flex;align-items:center;justify-content:center;padding:2rem 1.5rem}
+.panel{position:relative;display:flex;align-items:center;justify-content:center;padding:4.5rem 1.5rem 2rem;background:radial-gradient(60% 40% at 100% 0%,var(--tint),transparent 70%),var(--bg)}
+.home{position:absolute;top:1.3rem;left:1.5rem;display:inline-flex;align-items:center;gap:.5rem;text-decoration:none;color:var(--accd);font-weight:700;font-size:.92rem;background:#fff;border:1px solid var(--line);border-radius:999px;padding:.5rem 1rem .5rem .8rem;transition:background .15s,border-color .15s,transform .15s,box-shadow .15s}
+.home svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.home:hover{background:var(--tint);border-color:var(--acc);transform:translateX(-2px);box-shadow:0 6px 14px -8px rgba(22,100,175,.5)}
+.home:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.clock{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.1rem;padding:.35rem .8rem;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-size:.88rem;font-weight:600;color:#fff}
+.clock i{width:8px;height:8px;border-radius:50%;background:#5fd39a;box-shadow:0 0 0 0 rgba(95,211,154,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(95,211,154,0)}100%{box-shadow:0 0 0 0 rgba(95,211,154,0)}}
+.art .float{animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.card{position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--acc),var(--accd) 60%,var(--ink))}
+.cap{display:none;align-items:center;gap:.4rem;margin:-.6rem 0 1rem;font-size:.82rem;font-weight:600;color:var(--accd)}
+.cap.on{display:flex}
+button.go{background:linear-gradient(180deg,var(--acc),var(--accd));display:flex;align-items:center;justify-content:center;gap:.6rem;box-shadow:0 10px 20px -12px rgba(22,100,175,.8)}
+button.go:hover{background:linear-gradient(180deg,#1b72c4,var(--accd))}
+button.go[disabled]{opacity:.85;cursor:progress}
+.spin{display:none;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+button.go[disabled] .spin{display:block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.badges{display:flex;justify-content:center;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
+.badges span{font-size:.78rem;font-weight:600;color:var(--accd);background:var(--tint);border-radius:999px;padding:.25rem .7rem}
 .card{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:2rem 1.8rem;box-shadow:0 18px 40px -22px rgba(15,42,67,.35)}
 .card h2{font-size:1.65rem;font-weight:800;margin:0 0 .25rem;letter-spacing:-.015em}
 .sub{color:var(--mut);margin:0 0 1.4rem;font-size:.95rem}
@@ -47,14 +68,15 @@ button.go:active{transform:translateY(1px)}
 /* one orchestrated moment: the heartbeat draws once */
 .beat{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 2.2s .3s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion:reduce){.beat{animation:none;stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.beat{animation:none;stroke-dashoffset:0}.art .float,.clock i{animation:none}}
 
 @media (max-width:900px){
  body{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:100%}
  .scene{padding:1.4rem 1.4rem 0}
  .scene h1{margin-top:1rem}.facts{display:none}
  .art{max-width:420px;margin-top:.6rem}
- .panel{padding:1.4rem 1rem 2rem}
+ .panel{padding:4.2rem 1rem 2rem}
+ .home{left:1rem}
 }
 </style></head>
 <body>
@@ -66,6 +88,7 @@ button.go:active{transform:translateY(1px)}
   <div class="brand"><img src="/logo.png" alt="">{{ clinic.name }}</div>
   <h1>Every patient, in their turn.</h1>
   <p>Sign in to see who is waiting, who is next, and what the doctor needs to know.</p>
+  <div class="clock"><i></i><span id="now">Clinic open</span></div>
  </div>
 
  <svg class="art" viewBox="0 0 600 440" role="img" aria-label="A doctor reviewing a patient's background chart beside an exam bed">
@@ -75,7 +98,7 @@ button.go:active{transform:translateY(1px)}
   <circle cx="470" cy="150" r="92" fill="#fff" opacity=".07"/><circle cx="470" cy="150" r="58" fill="#fff" opacity=".07"/>
 
   <!-- patient background card -->
-  <g transform="translate(168 28)">
+  <g transform="translate(168 28)"><g class="float">
    <rect width="236" height="150" rx="16" fill="#fff"/>
    <rect width="236" height="38" rx="16" fill="#eaf2fa"/><rect y="22" width="236" height="16" fill="#eaf2fa"/>
    <circle cx="22" cy="19" r="6" fill="#1664af"/>
@@ -86,15 +109,21 @@ button.go:active{transform:translateY(1px)}
     <text x="18" y="108">Concern</text><text x="218" y="108" text-anchor="end" font-weight="600" fill="#0f2a43">Check-up</text>
    </g>
    <path class="beat" d="M16 134 H70 L82 116 L96 148 L108 126 L118 134 H220" fill="none" stroke="#1664af" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
+  </g></g>
+  <!-- waiting chip -->
+  <g transform="translate(22 74)"><g class="float" style="animation-delay:-2s">
+   <rect width="120" height="46" rx="12" fill="#fff"/>
+   <text x="14" y="20" font-family="Figtree,sans-serif" font-size="10.5" fill="#5a7088">Waiting</text>
+   <text x="14" y="38" font-family="Figtree,sans-serif" font-size="17" font-weight="800" fill="#0f2a43">6 patients</text>
+  </g></g>
   <!-- queue chip -->
-  <g transform="translate(402 150)">
+  <g transform="translate(402 150)"><g class="float" style="animation-delay:-4s">
    <rect width="128" height="46" rx="12" fill="#fff"/>
    <text x="14" y="20" font-family="Figtree,sans-serif" font-size="10.5" fill="#5a7088">Queue no.</text>
    <text x="14" y="38" font-family="Figtree,sans-serif" font-size="17" font-weight="800" fill="#0f2a43">014</text>
    <rect x="58" y="14" width="58" height="20" rx="10" fill="#eef9f2"/>
    <text x="87" y="28" text-anchor="middle" font-family="Figtree,sans-serif" font-size="10.5" font-weight="700" fill="#14613a">Serving</text>
-  </g>
+  </g></g>
 
   <!-- exam bed -->
   <rect x="330" y="318" width="230" height="30" rx="10" fill="#dbe5ef"/>
@@ -142,6 +171,7 @@ button.go:active{transform:translateY(1px)}
 </section>
 
 <main class="panel">
+ <a class="home" href="/"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</a>
  <div class="card">
   <h2>Welcome back</h2>
   <p class="sub">Clinic staff and admins sign in here.</p>
@@ -164,8 +194,10 @@ button.go:active{transform:translateY(1px)}
      <button class="eye" type="button" id="eye" aria-label="Show password">Show</button>
     </div>
    </div>
-   <button class="go" type="submit">Sign in</button>
+   <div class="cap" id="cap" role="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V8M7 12l5-5 5 5M8 22h8"/></svg>Caps Lock is on</div>
+   <button class="go" type="submit" id="go"><span class="spin"></span><span id="gol">Sign in</span></button>
   </form>
+  <div class="badges"><span>Staff</span><span>Admin</span><span>Role-based access</span></div>
   <p class="foot">Patient details are confidential. Sign out when you leave your desk.</p>
  </div>
 </main>
@@ -173,5 +205,13 @@ button.go:active{transform:translateY(1px)}
 <script>
 var pw=document.getElementById('pw'),eye=document.getElementById('eye');
 eye.addEventListener('click',function(){var s=pw.type==='password';pw.type=s?'text':'password';eye.textContent=s?'Hide':'Show';eye.setAttribute('aria-label',s?'Hide password':'Show password')});
+var cap=document.getElementById('cap');
+function caps(e){if(e.getModifierState)cap.classList.toggle('on',e.getModifierState('CapsLock'))}
+pw.addEventListener('keyup',caps);pw.addEventListener('keydown',caps);pw.addEventListener('blur',function(){cap.classList.remove('on')});
+document.querySelector('form').addEventListener('submit',function(){var b=document.getElementById('go');b.disabled=true;document.getElementById('gol').textContent='Signing in'});
+var now=document.getElementById('now');
+function tick(){var d=new Date();now.textContent=d.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'})+', '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
+tick();setInterval(tick,30000);
+window.addEventListener('pageshow',function(){var b=document.getElementById('go');b.disabled=false;document.getElementById('gol').textContent='Sign in'});
 </script>
 </body></html>
