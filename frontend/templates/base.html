@@ -1,68 +1,65 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ clinic.name }}</title>
-<link rel="icon" href="/favicon.png" type="image/png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">{% block head %}{% endblock %}
 <style>
-:root{--ink:#0f2a43;--acc:#1664af;--accd:#0f4f8c;--tint:#eaf2fa;--bg:#f5f8fc;--line:#dbe5ef;--mut:#5a7088;--ok:#1b7f4b;--bad:#c23b32;--amb:#a8650b;--r:12px}
+:root{--ink:#14323a;--acc:#0b7a83;--accd:#095e66;--bg:#eef5f5;--line:#d5e3e4;--mut:#4f6a70;--ok:#1e8449;--bad:#c0392b;--amb:#b7791f;--peach:#f2b98f}
 *{box-sizing:border-box}
-body{font-family:Figtree,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;line-height:1.5}
-header{background:#fff;border-bottom:1px solid var(--line);padding:.55rem 1.25rem;display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .35rem;position:sticky;top:0;z-index:10}
-header a{color:var(--mut);text-decoration:none;padding:.45rem .8rem;border-radius:999px;font-weight:600;font-size:.95rem;transition:background .15s,color .15s}
-header a:hover{background:var(--tint);color:var(--accd)}
-header a.on{background:var(--tint);color:var(--acc)}
-header .brand{font-weight:800;font-size:1.15rem;color:var(--ink);margin-right:auto;display:flex;align-items:center;gap:.6rem;padding-left:0;letter-spacing:-.01em}
-header .brand:hover{background:none;color:var(--ink)}
-header .brand img{width:34px;height:34px;display:block}
-header .who{color:var(--mut);font-size:.88rem;margin:0 .4rem 0 .6rem;padding-left:.9rem;border-left:1px solid var(--line)}
-header form{margin:0}
-main{max-width:1040px;margin:1.75rem auto;padding:0 1.25rem}
-h1,h2,h3{margin:.2rem 0 .9rem;letter-spacing:-.015em;line-height:1.2}
-h2{font-size:1.65rem;font-weight:800}h3{font-size:1.1rem;font-weight:700}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1.25rem 1.5rem;margin-bottom:1.1rem;overflow-x:auto;box-shadow:0 1px 2px rgba(15,42,67,.04)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.85rem;margin-bottom:1.1rem}
-.stat{background:#fff;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:var(--r);padding:.85rem 1.1rem}
-.stat b{font-size:2.1rem;display:block;line-height:1.1;font-weight:800}
-.stat span,.muted{color:var(--mut);font-size:.9rem}
-.row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
-.msg{padding:.7rem 1rem;border-radius:10px;margin-bottom:1.1rem;border:1px solid;border-left-width:4px;font-weight:500}
-.err{color:#8f2620;background:#fdf1f0;border-color:#f1c6c2}.ok{color:#14613a;background:#eef9f2;border-color:#bfe5cf}
-.big{font-size:3.4rem;font-weight:800;line-height:1.1;margin:.2rem 0;letter-spacing:-.02em}
-.narrow{max-width:400px;margin:3rem auto;padding:1.75rem}
-.serving{background:linear-gradient(135deg,var(--acc),var(--accd));border:0;color:#fff;padding:1.6rem 1.75rem}
-.serving .muted{color:#cfe3f7}.serving .big{font-size:4.2rem;color:#fff}
-table{border-collapse:separate;border-spacing:0;width:100%;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:.5rem}
-td,th{border-bottom:1px solid var(--line);padding:.7rem .9rem;text-align:left;vertical-align:middle}
+html,body{height:100%}
+body{font-family:Figtree,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;line-height:1.5;display:flex;flex-direction:column;min-height:100vh}
+header{background:var(--ink);color:#fff;padding:.55rem 1.25rem;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .4rem;box-shadow:0 2px 12px rgba(20,50,58,.18)}
+header a{color:#cfe3e6;text-decoration:none;padding:.45rem .8rem;border-radius:9px;font-weight:600;font-size:.95rem}
+header a:hover,header a.on{background:rgba(255,255,255,.14);color:#fff}
+header .brand{font-weight:800;font-size:1.1rem;color:#fff;margin-right:auto;display:flex;align-items:center;gap:.55rem;padding-left:0}
+header .brand img{width:28px;height:28px;display:block}
+header .who{color:#9fc0c5;font-size:.88rem;margin:0 .4rem 0 .6rem}
+main{max-width:1040px;width:100%;margin:1.5rem auto;padding:0 1.25rem;flex:1}
+h1,h2,h3{margin:.2rem 0 .7rem;letter-spacing:-.01em}
+h2{font-size:1.5rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.4rem;margin-bottom:1rem;overflow-x:auto;box-shadow:0 1px 3px rgba(20,50,58,.05)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1rem}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:.9rem 1.1rem;border-top:4px solid var(--acc);box-shadow:0 1px 3px rgba(20,50,58,.05)}
+.stat b{font-size:2rem;display:block;line-height:1.1;color:var(--accd)}.stat span,.muted{color:var(--mut);font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+.msg{padding:.7rem 1rem;border-radius:10px;margin-bottom:1rem;border:1px solid;font-weight:600}
+.err{color:#a3281b;background:#fdf0ee;border-color:#f3c5bf}.ok{color:#1e6b36;background:#eefaf2;border-color:#bfe3cd}
+.big{font-size:3.2rem;font-weight:800;line-height:1.1;margin:.2rem 0;color:var(--accd)}
+.narrow{max-width:400px;margin:2.5rem auto}
+table{border-collapse:separate;border-spacing:0;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:1rem}
+td,th{border-bottom:1px solid var(--line);padding:.65rem .85rem;text-align:left;vertical-align:middle}
 tr:last-child td{border-bottom:0}
-tr:hover>td{background:#f9fbfe}
-th{font-size:.84rem;font-weight:700;color:var(--mut);background:var(--tint)}
-th:hover{background:var(--tint)}
-label{display:block;font-weight:600;margin:.65rem 0;font-size:.95rem}
-input,select{padding:.6rem .75rem;border:1px solid #c4d2e0;border-radius:10px;font:inherit;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(22,100,175,.18)}
-label input,label select{display:block;width:100%;margin-top:.3rem}
-button:focus-visible,a:focus-visible{outline:3px solid rgba(22,100,175,.35);outline-offset:2px}
-button,.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:.6rem 1.1rem;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;box-shadow:0 1px 2px rgba(15,42,67,.15);transition:background .15s}
-button:hover,.btn:hover{background:var(--accd)}
-button:disabled{background:#b9c6d4;cursor:not-allowed;box-shadow:none}
-.btn.alt,button.alt{background:#fff;color:var(--ink);border:1px solid #c4d2e0;box-shadow:none}
-.btn.alt:hover,button.alt:hover{background:var(--tint);border-color:var(--acc);color:var(--accd)}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:#f5fafa}
+tbody tr:hover td,table tr:hover td{background:#fafdfd}
+label{display:block;font-weight:600;margin:.6rem 0}
+input,select{padding:.6rem .75rem;border:1.5px solid #c9d9dc;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+label input,label select{display:block;width:100%;margin-top:.25rem}
+input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px rgba(11,122,131,.18)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--peach);outline-offset:2px}
+button,.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:.6rem 1.1rem;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;transition:background .15s}
+button:hover,.btn:hover{background:var(--accd)}button:disabled{background:#b9c9cc;cursor:not-allowed}
+.btn.alt,button.alt{background:#fff;color:var(--ink);border:1.5px solid #c9d9dc}
+.btn.alt:hover,button.alt:hover{background:#eef5f5}
 form[action$="/delete"] button,button.danger{background:var(--bad)}
-form[action$="/delete"] button:hover{background:#9f2f27}
-.badge{padding:.2rem .7rem;border-radius:999px;font-size:.82rem;font-weight:700;background:#e8edf3}
-.b-waiting{background:#e3eefb;color:var(--accd)}.b-called{background:#fff1d4;color:var(--amb)}
-.b-serving{background:#dff4e8;color:var(--ok)}.b-completed{background:#eaeff4;color:var(--mut)}.b-cancelled{background:#fce8e6;color:var(--bad)}
-main>form{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:.85rem 1.1rem;margin-bottom:1.1rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
-@media(max-width:720px){
- header{padding:.5rem .75rem}header .who{display:none}header a{padding:.4rem .65rem;font-size:.9rem}
- main{margin:1.1rem auto;padding:0 .8rem}h2{font-size:1.35rem}.big{font-size:2.6rem}
+form[action$="/delete"] button:hover,button.danger:hover{background:#a3281b}
+.badge{padding:.18rem .7rem;border-radius:99px;font-size:.8rem;font-weight:700;background:#e6eeee;display:inline-block}
+.b-waiting{background:#e1f0f2;color:var(--accd)}.b-called{background:#fff1d6;color:var(--amb)}
+.b-serving{background:#e0f5ea;color:var(--ok)}.b-completed{background:#e8eded;color:var(--mut)}.b-cancelled{background:#fdebe8;color:var(--bad)}
+.b-admin{background:#e8e4f7;color:#4b3f94}.b-staff{background:#e1f0f2;color:var(--accd)}
+main>form{background:#fff;border:1px solid var(--line);border-radius:14px;padding:.85rem 1.1rem;margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+footer.site{background:#fff;border-top:1px solid var(--line);color:var(--mut);font-size:.88rem;padding:1rem 1.25rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;justify-content:space-between}
+footer.site a{color:var(--accd);font-weight:700}
+@media(max-width:700px){
+ header{padding:.5rem .75rem}header .who{display:none}
+ main{padding:0 .75rem;margin:1rem auto}
+ .big{font-size:2.5rem}
  table{display:block;overflow-x:auto;white-space:nowrap}
 }
 </style>
 </head><body>
 {% set u = request.session.get('user') %}{% set path = request.url.path %}
-<header><a class="brand" href="{{ '/dashboard' if u else '/' }}"><img src="/logo.png" alt="">{{ clinic.name }}</a>
+<header><a class="brand" href="{{ '/dashboard' if u else '/' }}"><img src="/favicon.svg" alt="">{{ clinic.name }}</a>
 {% if u %}
 <a href="/dashboard" class="{{ 'on' if path=='/dashboard' }}">Dashboard</a>
 {% if u.role == 'staff' %}<a href="/staff/register" class="{{ 'on' if path=='/staff/register' }}">Register</a>
@@ -72,12 +69,15 @@ main>form{background:#fff;border:1px solid var(--line);border-radius:var(--r);pa
 <a href="/history" class="{{ 'on' if path=='/history' }}">History</a>
 <a href="/display" target="_blank">TV display</a>
 <span class="who">{{ u.full_name }} ({{ u.role }})</span>
-<form method="post" action="/logout"><button class="alt">Log out</button></form>
+<form method="post" action="/logout" style="margin:0"><button class="alt">Log out</button></form>
 {% else %}<a href="/">Home</a>{% endif %}
 </header>
 <main>
 {% set msg = request.query_params.get('msg') %}
-{% if msg %}<p class="msg {{ 'ok' if request.query_params.get('ok') else 'err' }}">{{ msg }}</p>{% endif %}
+{% if msg %}<p class="msg {{ 'ok' if request.query_params.get('ok') else 'err' }}" role="status">{{ msg }}</p>{% endif %}
 {% block body %}{% endblock %}
 </main>
+<footer class="site"><span>&copy; {{ clinic.name }}</span>
+<a href="#privacy" data-privacy>Data Privacy Notice</a></footer>
+{% include "_dialogs.html" %}
 </body></html>

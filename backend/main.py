@@ -19,22 +19,24 @@ from backend import patients, queueing as qs, users
 app = FastAPI()
 app.add_middleware(SessionMiddleware, secret_key=os.environ["SECRET_KEY"],
                    max_age=1800, same_site="lax", https_only=os.getenv("HTTPS_ONLY") == "1")
-FRONTEND = os.path.join(os.path.dirname(__file__), "..", "frontend")
-HERO_PATH = os.path.join(FRONTEND, "img", "hero.jpg")
-MAX_ACTIVE = qs.MAX_ACTIVE
-T = Jinja2Templates(os.path.join(FRONTEND, "templates"))
+T = Jinja2Templates(os.path.join(os.path.dirname(__file__), "..", "frontend", "templates"))
 
 # Edit these for the clinic (later: make them admin-editable).
 T.env.globals["clinic"] = {
-    "name": os.getenv("Marikina City Clinic", "Marikina City Clinic"),
+    "name": os.getenv("CLINIC_NAME", "Marikina City Clinic"),
     "hours": "Mon-Sat, 8:00 AM - 5:00 PM",
     "address": "Calumpang, Marikina City, Metro Manila, 1801",
     "services": ["General consultation", "Check-ups", "Vaccinations"],
-    # frontend/img/hero.jpg if present, else HERO_IMAGE_URL, else the built-in illustration
-    "hero": "/hero.jpg" if os.path.exists(HERO_PATH) else os.getenv("HERO_IMAGE_URL", ""),
+    "hero": os.getenv("HERO_IMAGE_URL", ""),  # public image link; empty = built-in illustration
+    "privacy_email": os.getenv("PRIVACY_EMAIL", ""),  # optional contact shown in the Data Privacy Notice
     "announcements": ["Please keep your ticket QR code to track your turn."],
 }
 STATUSES = ("waiting", "called", "serving", "completed", "cancelled")
+
+FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+           '<rect width="64" height="64" rx="14" fill="#0b7a83"/>'
+           '<path d="M26 14h12v12h12v12H38v12H26V38H14V26h12z" fill="#fff"/></svg>')
+
 
 def page(request, name, **ctx):
     return T.TemplateResponse(request, name, ctx)
@@ -61,27 +63,11 @@ async def http_error(request: Request, exc: StarletteHTTPException):
     return await http_exception_handler(request, exc)
 
 
-def _img(name, mime):
-    try:
-        with open(os.path.join(FRONTEND, "img", name), "rb") as f:
-            return Response(f.read(), media_type=mime, headers={"Cache-Control": "public, max-age=86400"})
-    except OSError:
-        raise HTTPException(404)
-
-
-@app.get("/logo.png", include_in_schema=False)
-def logo():
-    return _img("logo.png", "image/png")
-
-
-@app.get("/favicon.png", include_in_schema=False)
-def favicon_png():
-    return _img("favicon.png", "image/png")
-
-
+@app.get("/favicon.svg", include_in_schema=False)
 @app.get("/favicon.ico", include_in_schema=False)
-def favicon_ico():
-    return _img("favicon.ico", "image/x-icon")
+def favicon():
+    return Response(FAVICON, media_type="image/svg+xml",
+                    headers={"Cache-Control": "public, max-age=86400"})
 
 
 # ---------- access control ----------
@@ -105,20 +91,12 @@ def landing(request: Request):
     return page(request, "landing.html", active=active, waiting_count=len(waiting))
 
 
-@app.get("/hero.jpg", include_in_schema=False)
-def hero():
-    try:
-        with open(HERO_PATH, "rb") as f:
-            return Response(f.read(), media_type="image/jpeg",
-                            headers={"Cache-Control": "public, max-age=86400"})
-    except OSError:
-        raise HTTPException(404)
-
-
 @app.get("/api/board")
 def api_board():
     active, waiting = qs.board()
-    return JSONResponse({"now": [p["number"] for p in active], "waiting": len(waiting)})
+    return JSONResponse({"now": [p["number"] for p in active], "waiting": len(waiting),
+                         "active": [{"number": p["number"], "status": p["status"]} for p in active],
+                         "next": [p["number"] for p in waiting[:5]]})
 
 
 @app.post("/check")
@@ -147,7 +125,7 @@ def ticket_print(request: Request, code: str, auto: int = 0):
 @app.get("/display")
 def display(request: Request):
     active, waiting = qs.board()
-    return page(request, "display.html", active=active, waiting=waiting[:5])
+    return page(request, "display.html", active=active, waiting=waiting[:5], total_waiting=len(waiting))
 
 
 # ---------- login ----------
@@ -194,7 +172,7 @@ def dashboard(request: Request, u=Depends(any_user)):
 # ---------- staff ----------
 @app.get("/staff/register")
 def register_form(request: Request, u=Depends(staff_only)):
-    return page(request, "register.html", result=None, form={})
+    return page(request, "register.html", result=None)
 
 
 @app.post("/staff/register")
@@ -206,23 +184,19 @@ def register_submit(request: Request, u=Depends(staff_only), first: str = Form("
         result = qs.register(first, last, b, sex, contact.strip(), address.strip())
     except ValueError as e:
         msg = "Enter a valid birthdate." if "does not match" in str(e) else str(e)
-        form = {"first": first, "last": last, "birth": birth, "sex": sex, "contact": contact, "address": address}
-        return page(request, "register.html", result=None, form=form, error=msg)
+        return back("/staff/register", msg)
     return page(request, "register.html", result=result)
 
 
 @app.get("/staff/queue")
 def queue_screen(request: Request, u=Depends(staff_only)):
     active, waiting = qs.board()
-    return page(request, "queue.html", active=active, waiting=waiting, max_active=MAX_ACTIVE)
+    return page(request, "queue.html", active=active, waiting=waiting)
 
 
 @app.post("/staff/queue/call")
 def call_next(u=Depends(staff_only)):
-    try:
-        p = qs.call_next(u["user_id"])
-    except ValueError as e:
-        return back("/staff/queue", str(e))
+    p = qs.call_next(u["user_id"])
     if p is None:
         return back("/staff/queue", "No patients are waiting.")
     return back("/staff/queue", f"Now calling #{p['number']} {p['name']}", ok=True)

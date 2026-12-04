@@ -9,6 +9,7 @@
 <a class="btn alt" href="/staff/register">Register next patient</a>
 <a class="btn alt" href="/staff/queue">Go to queue</a></div></div>
 {% else %}
+{% set form = form or {} %}
 <div class="card"><h2>Register patient</h2><p class="muted">A queue number and ticket are created automatically. Returning patients are matched by name and birthdate.</p>
 {% if error %}<p class="msg err" role="alert">{{ error }}</p>{% endif %}
 <form method="post">
@@ -24,6 +25,7 @@
   pattern="\+?[0-9][0-9 \-]{6,19}" title="7-15 digits. Digits, spaces, hyphens and a leading + only." placeholder="09123456789"
   value="{{ form.contact or '' }}"></label>
 <label>Address (optional) <input name="address" maxlength="255" value="{{ form.address or '' }}"></label></div>
-<button>Register and issue ticket</button></form></div>
+<label style="display:flex;gap:.6rem;align-items:flex-start;font-weight:500;margin-top:1rem"><input type="checkbox" name="consent" required style="width:auto;margin-top:.25rem"><span>The patient has been informed how their information is used and agrees to the <a href="#privacy" data-privacy style="color:var(--accd);font-weight:700">Data Privacy Notice</a>.</span></label>
+<button style="margin-top:.5rem">Register and issue ticket</button></form></div>
 {% endif %}
 {% endblock %}

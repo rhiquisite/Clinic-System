@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block head %}<meta http-equiv="refresh" content="15">{% endblock %}
 {% block body %}
+{% set max_active = max_active|default(2) %}
 {% set full = active|length >= max_active %}
 <div class="row" style="justify-content:space-between"><h2>Queue processing <span class="muted">({{ active|length }}/{{ max_active }} in progress)</span></h2>
 <form method="post" action="/staff/queue/call"><button {{ '' if waiting and not full else 'disabled' }}>Call next patient{% if waiting %} (#{{ waiting[0].number }}){% endif %}</button></form></div>
@@ -9,12 +10,12 @@
 <table><tr><th>No.</th><th>Patient</th><th>Status</th><th>Action</th></tr>
 {% for p in active %}<tr><td><b>#{{ p.number }}</b></td><td>{{ p.name }}</td><td><span class="badge b-{{ p.status }}">{{ p.status|capitalize }}</span></td>
 <td class="row"><form method="post" action="/staff/queue/advance/{{ p.id }}"><button>{{ 'Start serving' if p.status == 'called' else 'Mark completed' }}</button></form>
-{% if p.status == 'called' %}<form method="post" action="/staff/queue/cancel/{{ p.id }}" onsubmit="return confirm('Mark #{{ p.number }} as no-show?')"><button class="alt">No-show</button></form>{% endif %}</td></tr>
+{% if p.status == 'called' %}<form method="post" action="/staff/queue/cancel/{{ p.id }}" data-title="Mark as no-show?" data-ok="Mark no-show" data-danger data-confirm="Ticket #{{ p.number }} ({{ p.name }}) will be closed as a no-show."><button class="alt">No-show</button></form>{% endif %}</td></tr>
 {% else %}<tr><td colspan="4" class="muted">No patient is called or being served.</td></tr>{% endfor %}</table>
 <h3 style="margin-top:1.25rem">Waiting list ({{ waiting|length }}, first in first out)</h3>
 <table><tr><th>No.</th><th>Patient</th><th>Action</th></tr>
 {% for p in waiting %}<tr><td><b>#{{ p.number }}</b></td><td>{{ p.name }}</td>
 <td class="row"><a class="btn alt" href="/t/{{ p.code }}/print?auto=1" target="_blank">Reprint ticket</a>
-<form method="post" action="/staff/queue/cancel/{{ p.id }}" onsubmit="return confirm('Cancel ticket #{{ p.number }}?')"><button class="alt">Cancel</button></form></td></tr>
+<form method="post" action="/staff/queue/cancel/{{ p.id }}" data-title="Cancel this ticket?" data-ok="Cancel ticket" data-danger data-confirm="Ticket #{{ p.number }} ({{ p.name }}) will be removed from the waiting list."><button class="alt">Cancel</button></form></td></tr>
 {% else %}<tr><td colspan="3" class="muted">Nobody is waiting.</td></tr>{% endfor %}</table>
 {% endblock %}

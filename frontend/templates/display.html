@@ -1,7 +1,171 @@
-{% extends "base.html" %}
-{% block head %}<meta http-equiv="refresh" content="5">{% endblock %}
-{% block body %}
-<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
-<div class="card" style="text-align:center"><h2>Now serving</h2><p class="big" style="font-size:7rem">{% for p in active %}#{{ p.number }} {% else %}-{% endfor %}</p></div>
-<div class="card" style="text-align:center"><h2>Next</h2><p class="big" style="font-size:4rem">{% for p in waiting %}#{{ p.number }} {% else %}-{% endfor %}</p></div></div>
-{% endblock %}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Now Serving - {{ clinic.name }}</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<noscript><meta http-equiv="refresh" content="5"></noscript>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#06262c;--teal:#0b7a83;--teal-l:#37b6bf;--mist:#d9eeef;--peach:#f2b98f;--green:#46d19a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;color:#fff;background:radial-gradient(1200px 700px at 85% -10%,#12828b 0%,transparent 60%),linear-gradient(160deg,#08333a,var(--deep));overflow:hidden;cursor:default}
+body.idle{cursor:none}
+.tv{height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(1rem,2.2vw,2.5rem);gap:clamp(.8rem,1.8vw,2rem)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.brand{display:flex;align-items:center;gap:1rem}
+.brand img{width:clamp(2.6rem,4vw,4.5rem);height:auto;display:block}
+.brand b{display:block;font-size:clamp(1.3rem,2.6vw,2.8rem);font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.brand small{color:var(--mist);opacity:.8;font-size:clamp(.8rem,1.2vw,1.3rem);font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.clock{text-align:right}
+.clock b{display:block;font-size:clamp(1.6rem,3.4vw,3.6rem);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.05}
+.clock span{color:var(--mist);opacity:.8;font-size:clamp(.8rem,1.3vw,1.4rem)}
+.stage{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:clamp(.8rem,1.8vw,2rem);min-height:0}
+.panel{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:clamp(14px,2vw,28px);padding:clamp(1rem,2vw,2.4rem);display:flex;flex-direction:column;min-height:0;backdrop-filter:blur(6px)}
+.panel h2{margin:0 0 clamp(.6rem,1.4vw,1.5rem);font-size:clamp(.95rem,1.5vw,1.6rem);font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mist);display:flex;align-items:center;gap:.7rem}
+.panel h2::before{content:"";width:.7rem;height:.7rem;border-radius:50%;background:var(--green);box-shadow:0 0 0 .3rem rgba(70,209,154,.2)}
+.next h2::before{background:var(--peach);box-shadow:0 0 0 .3rem rgba(242,185,143,.2)}
+.cards{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));grid-auto-rows:1fr;gap:clamp(.7rem,1.4vw,1.5rem);min-height:0}
+.card{container-type:inline-size;border-radius:clamp(12px,1.6vw,22px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1rem;background:linear-gradient(160deg,#fff,#e6f4f5);color:var(--deep);border:.35rem solid transparent;min-height:0}
+.card .lbl{font-size:clamp(.9rem,1.5vw,1.7rem);font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:.35rem 1.1rem;border-radius:99px}
+.card .num{font-size:clamp(4rem,9vw,11rem);font-size:clamp(4rem,38cqi,13rem);font-weight:800;line-height:1;margin:.15em 0;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.card .hint{font-size:clamp(.9rem,1.6vw,1.8rem);font-weight:600;opacity:.8}
+.c-called{border-color:var(--peach)}
+.c-called .lbl{background:#fde9d6;color:#9a4d12}
+.c-called .num{color:#b45a14}
+.c-serving{border-color:var(--teal-l)}
+.c-serving .lbl{background:#d4eff1;color:#075a62}
+.c-serving .num{color:var(--teal)}
+.flash{animation:flash 1.1s ease-out 3}
+@keyframes flash{0%,100%{box-shadow:0 0 0 0 rgba(242,185,143,0)}40%{box-shadow:0 0 0 1.2rem rgba(242,185,143,.45)}}
+.empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--mist);font-size:clamp(1.2rem,2.4vw,2.6rem);font-weight:600;opacity:.85;grid-column:1/-1}
+.empty small{display:block;font-size:.55em;font-weight:500;opacity:.8;margin-top:.4rem}
+.next ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(.4rem,.9vw,.9rem);flex:1;min-height:0;overflow:hidden}
+.next li{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.1);border-radius:clamp(10px,1.2vw,16px);padding:clamp(.5rem,1vw,1.1rem) clamp(.8rem,1.4vw,1.6rem);font-size:clamp(1.4rem,3.2vw,3.6rem);font-weight:800;font-variant-numeric:tabular-nums}
+.next li small{font-size:clamp(.7rem,1.1vw,1.2rem);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mist);opacity:.8}
+.next li:first-child{background:var(--peach);color:#4a2306}
+.next li:first-child small{color:#7a3e10;opacity:1}
+.next .none{color:var(--mist);opacity:.8;font-size:clamp(1rem,1.6vw,1.8rem);font-weight:600;background:none;justify-content:flex-start}
+.count{margin-top:clamp(.6rem,1.2vw,1.2rem);padding-top:clamp(.6rem,1.2vw,1.2rem);border-top:1px solid rgba(255,255,255,.18);color:var(--mist);font-size:clamp(.95rem,1.6vw,1.8rem);font-weight:600}
+.count b{font-size:1.9em;color:#fff;margin-right:.3rem;font-variant-numeric:tabular-nums}
+.bar{display:flex;align-items:center;gap:1rem;color:var(--mist);font-size:clamp(.8rem,1.3vw,1.4rem)}
+.bar .msg{flex:1;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .priv{opacity:.7;font-size:.85em}
+.conn{display:flex;align-items:center;gap:.5rem;font-weight:600}
+.conn i{width:.7rem;height:.7rem;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.conn.off i{background:#ff7b6b;animation:none}
+@keyframes pulse{50%{opacity:.3}}
+.ctl{display:flex;gap:.5rem;transition:opacity .4s}
+body.idle .ctl{opacity:0}
+.ctl button{font:inherit;font-size:.85em;font-weight:600;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:.35rem .9rem;cursor:pointer}
+.ctl button:hover{background:rgba(255,255,255,.22)}
+@media(max-width:820px){body{overflow:auto}.tv{height:auto;min-height:100vh}.stage{grid-template-columns:1fr}.cards{min-height:14rem}.bar .priv{display:none}}
+@media(prefers-reduced-motion:reduce){.flash,.conn i{animation:none}}
+</style></head><body>
+<div class="tv">
+  <header class="top">
+    <div class="brand"><img src="/favicon.svg" alt=""><div><b>{{ clinic.name }}</b><small>Patient queue</small></div></div>
+    <div class="clock"><b id="time">--:--</b><span id="date"></span></div>
+  </header>
+
+  <main class="stage">
+    <section class="panel serving" aria-live="polite">
+      <h2>Now serving</h2>
+      <div class="cards" id="cards">
+        {% for p in active %}<div class="card c-{{ p.status }}" data-k="{{ p.number }}:{{ p.status }}">
+          <span class="lbl">{{ 'Please proceed' if p.status == 'called' else 'In consultation' }}</span>
+          <div class="num">{{ p.number }}</div>
+          <span class="hint">{{ 'Proceed to the clinic' if p.status == 'called' else 'Being attended to' }}</span></div>
+        {% else %}<div class="empty"><div>Please wait for your number<small>No patient is being called right now</small></div></div>{% endfor %}
+      </div>
+    </section>
+
+    <aside class="panel next">
+      <h2>Next in line</h2>
+      <ol id="nextList">
+        {% for p in waiting %}<li><span>{{ p.number }}</span><small>{{ 'Up next' if loop.first else 'Waiting' }}</small></li>
+        {% else %}<li class="none">Nobody is waiting</li>{% endfor %}
+      </ol>
+      <div class="count"><b id="wcount">{{ total_waiting if total_waiting is defined else waiting|length }}</b>waiting in total</div>
+    </aside>
+  </main>
+
+  <footer class="bar">
+    <span class="conn" id="conn"><i></i><span>Live</span></span>
+    <span class="msg">{{ clinic.announcements[0] if clinic.announcements }}{% if clinic.hours %} &middot; {{ clinic.hours }}{% endif %}</span>
+    <span class="priv">Only queue numbers are shown to protect your privacy</span>
+    <span class="ctl"><button id="snd" type="button">Sound off</button><button id="fs" type="button">Full screen</button></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var cards = document.getElementById('cards'), nextList = document.getElementById('nextList');
+  var wcount = document.getElementById('wcount'), conn = document.getElementById('conn');
+  var seen = {}, first = true, soundOn = false, ctx = null, fails = 0;
+  cards.querySelectorAll('[data-k]').forEach(function (c) { seen[c.dataset.k] = 1; });
+
+  function clock() {
+    var d = new Date(), tz = { timeZone: 'Asia/Manila' };
+    document.getElementById('time').textContent = d.toLocaleTimeString('en-PH', Object.assign({ hour: 'numeric', minute: '2-digit' }, tz));
+    document.getElementById('date').textContent = d.toLocaleDateString('en-PH', Object.assign({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }, tz));
+  }
+  clock(); setInterval(clock, 15000);
+
+  function chime() {
+    if (!soundOn) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      [660, 880].forEach(function (f, i) {
+        var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + i * .28;
+        o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .5);
+        o.start(t); o.stop(t + .55);
+      });
+    } catch (e) {}
+  }
+
+  function render(d) {
+    var active = d.active || [], nxt = d.next || [], now = {}, ring = false, html = '';
+    active.forEach(function (p) {
+      var k = p.number + ':' + p.status, called = p.status === 'called';
+      now[k] = 1;
+      var isNew = !first && !seen[k] && called;
+      if (isNew) ring = true;
+      html += '<div class="card c-' + p.status + (isNew ? ' flash' : '') + '" data-k="' + k + '">' +
+        '<span class="lbl">' + (called ? 'Please proceed' : 'In consultation') + '</span>' +
+        '<div class="num">' + p.number + '</div>' +
+        '<span class="hint">' + (called ? 'Proceed to the clinic' : 'Being attended to') + '</span></div>';
+    });
+    var sig = JSON.stringify(active);
+    if (render.sig !== sig) {
+      cards.innerHTML = html || '<div class="empty"><div>Please wait for your number<small>No patient is being called right now</small></div></div>';
+      render.sig = sig;
+    }
+    var nh = nxt.map(function (n, i) { return '<li><span>' + n + '</span><small>' + (i ? 'Waiting' : 'Up next') + '</small></li>'; }).join('');
+    nextList.innerHTML = nh || '<li class="none">Nobody is waiting</li>';
+    wcount.textContent = d.waiting;
+    seen = now; first = false;
+    if (ring) chime();
+  }
+
+  function poll() {
+    fetch('/api/board', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) { fails = 0; conn.className = 'conn'; conn.lastChild.textContent = 'Live'; render(d); })
+      .catch(function () { if (++fails >= 2) { conn.className = 'conn off'; conn.lastChild.textContent = 'Reconnecting...'; } });
+  }
+  setInterval(poll, 4000); poll();
+
+  document.getElementById('snd').addEventListener('click', function () {
+    soundOn = !soundOn; this.textContent = soundOn ? 'Sound on' : 'Sound off';
+    if (soundOn) chime();
+  });
+  document.getElementById('fs').addEventListener('click', function () {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+  });
+  var idle; function wake() { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(function () { document.body.classList.add('idle'); }, 4000); }
+  ['mousemove', 'keydown', 'touchstart'].forEach(function (e) { document.addEventListener(e, wake); }); wake();
+})();
+</script>
+</body></html>

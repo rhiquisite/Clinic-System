@@ -1,0 +1,98 @@
+<style>
+dialog.dlg{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 2rem));max-height:calc(100vh - 2rem);box-shadow:0 24px 60px rgba(8,40,46,.35);color:#14323a;background:#fff;font-family:Figtree,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+dialog.dlg[open]{display:flex;flex-direction:column;animation:dlg-in .18s ease-out}
+dialog.dlg::backdrop{background:rgba(8,40,46,.55);backdrop-filter:blur(3px)}
+@keyframes dlg-in{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.dlg-head{display:flex;gap:.9rem;align-items:center;padding:1.3rem 1.5rem .6rem}
+.dlg-ico{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;background:#e3f2f3;color:#0b7a83}
+.dlg-ico.danger{background:#fdecea;color:#c0392b}
+.dlg-ico svg{width:1.4rem;height:1.4rem}
+.dlg h2{margin:0;font-size:1.25rem;line-height:1.25}
+.dlg-body{padding:.2rem 1.5rem 1rem;color:#4f6a70;line-height:1.6;overflow:auto}
+.dlg-body p{margin:0}
+.dlg-body h3{margin:1.1rem 0 .3rem;font-size:1rem;color:#14323a}
+.dlg-body ul{margin:.3rem 0 0;padding-left:1.2rem}.dlg-body li{margin:.2rem 0}
+.dlg-body .upd{font-size:.85rem;margin-top:1rem}
+.dlg-foot{display:flex;justify-content:flex-end;gap:.6rem;padding:.9rem 1.5rem 1.3rem;border-top:1px solid #e3eeee}
+.dlg-btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:.65rem 1.25rem;cursor:pointer;background:#0b7a83;color:#fff}
+.dlg-btn:hover{background:#095e66}
+.dlg-btn.ghost{background:#fff;color:#14323a;border:1.5px solid #c9d9dc}.dlg-btn.ghost:hover{background:#eef5f5}
+.dlg-btn.danger{background:#c0392b}.dlg-btn.danger:hover{background:#a3281b}
+.dlg-btn:focus-visible{outline:3px solid #f2b98f;outline-offset:2px}
+</style>
+
+<dialog class="dlg" id="dlgConfirm" aria-labelledby="dcTitle">
+  <div class="dlg-head"><span class="dlg-ico" id="dcIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></span><h2 id="dcTitle">Are you sure?</h2></div>
+  <div class="dlg-body"><p id="dcMsg"></p></div>
+  <div class="dlg-foot"><button type="button" class="dlg-btn ghost" id="dcNo">Cancel</button><button type="button" class="dlg-btn" id="dcYes">Confirm</button></div>
+</dialog>
+
+<dialog class="dlg" id="dlgPrivacy" aria-labelledby="dpTitle">
+  <div class="dlg-head"><span class="dlg-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h2 id="dpTitle">Data Privacy Notice</h2></div>
+  <div class="dlg-body">
+    <p>{{ clinic.name }} respects your privacy. This notice explains how we handle your personal information in line with the Data Privacy Act of 2012 (Republic Act No. 10173).</p>
+    <h3>What we collect</h3>
+    <ul><li>Your name, birthdate and sex</li><li>Optional contact number and address</li><li>Queue details: queue number, ticket code, status and the times you were registered, called and served</li></ul>
+    <h3>Why we use it</h3>
+    <ul><li>To register you and give you a queue number</li><li>To call patients in the order they arrived (first in, first out)</li><li>To recognize returning patients so we do not create duplicate records</li><li>To keep a simple queue history for the clinic</li></ul>
+    <p style="margin-top:.5rem">We do not use your information for advertising and we do not sell or share it with outside parties.</p>
+    <h3>Who can see it</h3>
+    <p>Only authorized clinic staff and administrators who sign in. Public pages, your ticket page and the waiting-room TV show queue numbers only, never names or personal details.</p>
+    <h3>How we protect it</h3>
+    <ul><li>Role-based access: staff and admin accounts see only what they need</li><li>Passwords are stored in encrypted (hashed) form</li><li>Sessions expire automatically and repeated failed sign-ins are blocked</li></ul>
+    <h3>How long we keep it</h3>
+    <p>Patient and queue records are kept only as long as needed for the clinic&rsquo;s purposes. An administrator can delete a patient record on request.</p>
+    <h3>Your rights</h3>
+    <ul>
+      <li><b>Be informed</b> about how your data is collected and used</li>
+      <li><b>Access</b> the personal information we hold about you</li>
+      <li><b>Correct</b> information that is inaccurate or outdated</li>
+      <li><b>Object</b> to the processing of your data</li>
+      <li><b>Erase or block</b> your data when it is no longer needed or was unlawfully obtained</li>
+      <li><b>Data portability</b>: obtain a copy of your data in a usable format</li>
+      <li><b>Claim damages</b> if you are harmed by inaccurate or unlawfully used data</li>
+      <li><b>File a complaint</b> with the National Privacy Commission (privacy.gov.ph)</li>
+    </ul>
+    <h3>Contact us</h3>
+    <p>To use any of these rights, ask at the front desk{% if clinic.privacy_email %} or email <b>{{ clinic.privacy_email }}</b>{% endif %}. {{ clinic.address }}</p>
+    <p class="upd">By registering, you confirm that you have read this notice and consent to the use of your information for these purposes.</p>
+  </div>
+  <div class="dlg-foot"><button type="button" class="dlg-btn" data-close>I understand</button></div>
+</dialog>
+
+<script>
+(function () {
+  var dc = document.getElementById('dlgConfirm'), pv = document.getElementById('dlgPrivacy');
+  var yes = document.getElementById('dcYes'), pending = null;
+  var ICON_WARN = document.getElementById('dcIco');
+  [dc, pv].forEach(function (d) {
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+  });
+  pv.querySelector('[data-close]').addEventListener('click', function () { pv.close(); });
+  document.getElementById('dcNo').addEventListener('click', function () { pending = null; dc.close(); });
+  yes.addEventListener('click', function () {
+    var f = pending; pending = null; dc.close();
+    if (f) { f._ok = true; f.submit(); }
+  });
+  dc.addEventListener('close', function () { pending = null; });
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f.hasAttribute || !f.hasAttribute('data-confirm') || f._ok) return;
+    e.preventDefault();
+    pending = f;
+    var danger = f.hasAttribute('data-danger');
+    document.getElementById('dcTitle').textContent = f.getAttribute('data-title') || 'Are you sure?';
+    document.getElementById('dcMsg').textContent = f.getAttribute('data-confirm');
+    yes.textContent = f.getAttribute('data-ok') || 'Confirm';
+    yes.className = 'dlg-btn' + (danger ? ' danger' : '');
+    ICON_WARN.className = 'dlg-ico' + (danger ? ' danger' : '');
+    dc.showModal();
+    document.getElementById('dcNo').focus();
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-privacy]');
+    if (a) { e.preventDefault(); pv.showModal(); }
+  });
+  if (location.hash === '#privacy') pv.showModal();
+})();
+</script>

@@ -9,13 +9,13 @@
 <option {{ 'selected' if sex == 'Male' }}>Male</option>
 <option {{ 'selected' if sex == 'Female' }}>Female</option></select>
 <a class="btn alt" href="/admin/patients">Clear</a></form>
-<p>{{ rows|length }} patient(s) shown (max 100)</p>
+<p class="muted">{{ rows|length }} patient(s) shown (max 100)</p>
 <table><tr><th>Patient</th><th>Birthdate</th><th>Sex</th><th>Contact</th><th>Visits</th><th></th></tr>
-{% for p in rows %}<tr><td>{{ p.first }} {{ p.last }}</td><td>{{ p.birthdate }}</td><td>{{ p.sex }}</td>
+{% for p in rows %}<tr><td><b>{{ p.first }} {{ p.last }}</b></td><td>{{ p.birthdate }}</td><td>{{ p.sex }}</td>
 <td>{{ p.contact or '-' }}</td><td>{{ p.visits }}</td>
 <td><form method="post" action="/admin/patients/{{ p.id }}/delete"
-data-msg="Delete {{ p.first }} {{ p.last }} and their {{ p.visits }} queue record(s)? This cannot be undone."
-onsubmit="return confirm(this.dataset.msg)">
+ data-title="Delete patient record?" data-ok="Delete permanently" data-danger
+ data-confirm="This permanently deletes {{ p.first }} {{ p.last }} and their {{ p.visits }} queue record(s). This cannot be undone.">
 <button>Delete</button></form></td></tr>
-{% else %}<tr><td colspan="6">No patients found.</td></tr>{% endfor %}</table>
+{% else %}<tr><td colspan="6" class="muted">No patients found.</td></tr>{% endfor %}</table>
 {% endblock %}
