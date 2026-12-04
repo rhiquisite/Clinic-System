@@ -3,32 +3,26 @@
 <h2>User Accounts</h2>
 <form method="post" action="/admin/users/create" id="addUser" style="flex-direction:column;align-items:flex-start"><b>Add user</b>
 <div class="row">
-<input name="username" placeholder="Username" required maxlength="30" autocomplete="off"> <input name="full_name" placeholder="Full name" required maxlength="100">
+<input name="username" placeholder="Username" required> <input name="full_name" placeholder="Full name" required>
 <select name="role"><option>staff</option><option>admin</option></select>
-<input name="password" type="password" placeholder="Password (8+)" required autocomplete="new-password">
-<input name="confirm" type="password" placeholder="Confirm" required autocomplete="new-password"> <button>Create</button></div>
-<span id="pwErr" class="err" style="display:none;padding:.3rem .7rem;border-radius:8px">Passwords do not match.</span></form>
+<input name="password" type="password" placeholder="Password (8+)" required>
+<input name="confirm" type="password" placeholder="Confirm" required> <button>Create</button></div>
+<span id="pwErr" class="err" style="display:none">Passwords do not match.</span></form>
 <script>
 document.getElementById('addUser').addEventListener('submit', function(e){
   var f = e.target, err = document.getElementById('pwErr');
   if (f.password.value !== f.confirm.value) {
     e.preventDefault();
     f.confirm.value = '';
-    err.style.display = 'inline-block';
+    err.style.display = 'inline';
     f.confirm.focus();
   } else { err.style.display = 'none'; }
 });
 </script>
 <table><tr><th>Username</th><th>Full name</th><th>Role</th><th>Status</th><th>Reset password</th><th></th></tr>
-{% for r in rows %}<tr><td><b>{{ r.username }}</b>{{ ' (you)' if r.user_id == me }}</td><td>{{ r.full_name }}</td>
-<td><span class="badge b-{{ r.role }}">{{ r.role|capitalize }}</span></td>
-<td><span class="badge {{ 'b-serving' if r.is_active else 'b-cancelled' }}">{{ 'Active' if r.is_active else 'Inactive' }}</span></td>
-<td><form method="post" action="/admin/users/{{ r.user_id }}/password" class="row" style="flex-wrap:nowrap"
- data-title="Reset password?" data-ok="Reset password"
- data-confirm="Set a new password for {{ r.username }}? They will need the new password the next time they sign in.">
-<input name="password" type="password" placeholder="New password" required autocomplete="new-password"> <button class="alt">Reset</button></form></td>
-<td><form method="post" action="/admin/users/{{ r.user_id }}/active"{% if r.is_active and r.user_id != me %} data-title="Deactivate account?" data-ok="Deactivate" data-danger data-confirm="{{ r.username }} will no longer be able to sign in. You can reactivate the account at any time."{% endif %}><input type="hidden" name="active" value="{{ 0 if r.is_active else 1 }}">
-{% if r.user_id == me %}<button disabled title="You can't deactivate your own account">Deactivate</button>
-{% elif r.is_active %}<button class="danger">Deactivate</button>
-{% else %}<button>Activate</button>{% endif %}</form></td></tr>{% endfor %}</table>
+{% for r in rows %}<tr><td>{{ r.username }}{{ ' (you)' if r.user_id == me }}</td><td>{{ r.full_name }}</td><td>{{ r.role }}</td>
+<td>{{ 'Active' if r.is_active else 'Inactive' }}</td>
+<td><form method="post" action="/admin/users/{{ r.user_id }}/password"><input name="password" type="password" placeholder="New password" required> <button>Reset</button></form></td>
+<td><form method="post" action="/admin/users/{{ r.user_id }}/active"><input type="hidden" name="active" value="{{ 0 if r.is_active else 1 }}">
+<button {% if r.is_active %}onclick="return confirm('Deactivate {{ r.username }}?')"{% endif %}>{{ 'Deactivate' if r.is_active else 'Activate' }}</button></form></td></tr>{% endfor %}</table>
 {% endblock %}

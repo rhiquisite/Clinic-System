@@ -2,11 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ clinic.name }}</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png"><link rel="shortcut icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#14323a;--muted:#4f6a70;--teal:#0b7a83;--teal-d:#095e66;--mist:#eef5f5;--paper:#fbfdfd;--peach:#f2b98f;--line:#d5e3e4}
+:root{--ink:#0f2a43;--muted:#5a7088;--teal:#1664af;--teal-d:#0f4f8c;--mist:#eaf2fa;--paper:#f9fbfe;--peach:#f2b98f;--line:#dbe5ef}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6}
 a{color:inherit}
@@ -35,7 +35,7 @@ h1{font-size:clamp(2.2rem,4.6vw,3.5rem);line-height:1.08;margin:0 0 1rem;font-we
 .photo img.hero-img{display:block;width:100%;height:auto;border-radius:20px;aspect-ratio:4/3.4;object-fit:cover}
 .art{aspect-ratio:4/3.4;border-radius:20px;background:linear-gradient(135deg,var(--teal),var(--teal-d));display:grid;place-items:center}
 .art[hidden]{display:none}
-.live{position:absolute;left:-1.5rem;bottom:1.75rem;background:#fff;border-radius:14px;padding:1rem 1.4rem;box-shadow:0 12px 32px rgba(20,50,58,.18);min-width:13rem}
+.live{position:absolute;left:-1.5rem;bottom:1.75rem;background:#fff;border-radius:14px;padding:1rem 1.4rem;box-shadow:0 12px 32px rgba(15,42,67,.18);min-width:13rem}
 .live small{display:flex;align-items:center;gap:.5rem;color:var(--muted);font-weight:600}
 .dot{width:.6rem;height:.6rem;border-radius:50%;background:#2fb26a;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35}}
@@ -53,7 +53,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);margin:0 0 .5rem;letter-spacing:-.01em}
 .steps b{display:block;font-size:1.1rem}.steps p{margin:.25rem 0 0;color:var(--muted)}
 .info{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
 .info h3{margin:0 0 .4rem}.info p{margin:0;color:var(--muted)}
-footer{background:var(--ink);color:#c9d9dc;padding:2rem 0;font-size:.9rem}
+footer{background:var(--ink);color:#c3d4e6;padding:2rem 0;font-size:.9rem}
 footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 footer a{color:#fff}
 @media(max-width:820px){.hero .wrap,.info{grid-template-columns:1fr}.live{left:1rem}nav ul{gap:1rem}}
@@ -61,10 +61,10 @@ footer a{color:#fff}
 </style></head><body>
 {% for a in clinic.announcements %}<div class="notice">{{ a }}</div>{% endfor %}
 <header><div class="wrap">
-<a class="brand" href="/"><img src="/favicon.svg" alt="">{{ clinic.name }}</a>
+<a class="brand" href="/"><img src="/logo.png" alt="">{{ clinic.name }}</a>
 <nav aria-label="Main"><ul>
 <li><a href="#top">Home</a></li><li><a href="#services">Services</a></li>
-<li><a href="#how">How it works</a></li><li><a href="#visit">Hours &amp; location</a></li><li><a href="#privacy" data-privacy>Data privacy</a></li></ul></nav>
+<li><a href="#how">How it works</a></li><li><a href="#visit">Hours &amp; location</a></li></ul></nav>
 </div></header>
 
 <main id="top">
@@ -77,7 +77,7 @@ footer a{color:#fff}
 <form class="check" method="post" action="/check">
 <input name="code" placeholder="Enter ticket code" aria-label="Ticket code" required autocomplete="off" maxlength="12">
 <button class="btn">Check my queue</button></form>
-<p class="hint">You can also scan the QR code printed on your ticket. Only your queue number is shown, never your name. <a href="#privacy" data-privacy style="font-weight:700;color:var(--teal-d)">Data Privacy Notice</a></p>
+<p class="hint">You can also scan the QR code printed on your ticket.</p>
 </div>
 <div class="photo">
 {% if clinic.hero %}
@@ -97,12 +97,12 @@ footer a{color:#fff}
 </div></div>
 
 <section id="services"><div class="wrap">
-<h2>Our services</h2><p class="sub">Walk in during clinic hours. Patients are served in the order they register.</p>
+<h2>Our Services</h2><p class="sub">Walk in during clinic hours. Patients are served in the order they register.</p>
 <div class="services">{% for s in clinic.services %}<div>{{ s }}</div>{% endfor %}</div>
 </div></section>
 
 <section id="how" class="steps"><div class="wrap">
-<h2>How the queue works</h2><p class="sub">First in, first out. Whoever registers first is called first.</p>
+<h2>How the Queue Works</h2><p class="sub">Whoever is registered first is called first.</p>
 <ol>
 <li><b>Register at the front desk</b><p>Staff record your basic details and give you a queue number.</p></li>
 <li><b>Keep your ticket</b><p>Your ticket has a code and a QR code you can scan with your phone camera.</p></li>
@@ -117,8 +117,7 @@ footer a{color:#fff}
 </main>
 
 <footer><div class="wrap"><span>&copy; {{ clinic.name }}</span>
-<span>Queue numbers are shown without patient names to protect privacy. &middot; <a href="#privacy" data-privacy>Data Privacy Notice</a></span></div></footer>
-{% include "_dialogs.html" %}
+<span>From registration to recovery, one line at a time.</span></div></footer>
 
 <script>
 async function tick(){try{const r=await fetch('/api/board',{cache:'no-store'});if(!r.ok)return;const d=await r.json();
