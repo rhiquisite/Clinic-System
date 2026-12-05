@@ -1,0 +1,72 @@
+<dialog class="dlg" id="dlgConfirm" aria-labelledby="dcTitle">
+  <div class="dlg-head"><span class="dlg-ico" id="dcIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></span><h2 id="dcTitle">Are you sure?</h2></div>
+  <div class="dlg-body"><p id="dcMsg"></p></div>
+  <div class="dlg-foot"><button type="button" class="alt" id="dcNo">Cancel</button><button type="button" class="dlg-btn" id="dcYes">Confirm</button></div>
+</dialog>
+
+<dialog class="dlg" id="dlgPrivacy" aria-labelledby="dpTitle">
+  <div class="dlg-head"><span class="dlg-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h2 id="dpTitle">Data Privacy Notice</h2></div>
+  <div class="dlg-body">
+    <p>{{ clinic.name }} respects your privacy. This notice explains how we handle your personal information in line with the Data Privacy Act of 2012 (Republic Act No. 10173).</p>
+    <h3>What we collect</h3>
+    <ul><li>Your name, birthdate and sex</li><li>Optional contact number and address</li><li>Queue details: queue number, ticket code, status and the times you were registered, called and served</li></ul>
+    <h3>Why we use it</h3>
+    <ul><li>To register you and give you a queue number</li><li>To call patients in the order they arrived (first in, first out)</li><li>To recognize returning patients so we do not create duplicate records</li><li>To keep a simple queue history for the clinic</li></ul>
+    <p style="margin-top:.5rem">We do not use your information for advertising and we do not sell or share it with outside parties.</p>
+    <h3>Who can see it</h3>
+    <p>Only authorized clinic staff and administrators who sign in. Public pages, your ticket page and the waiting-room TV show queue numbers only, never names or personal details.</p>
+    <h3>How we protect it</h3>
+    <ul><li>Role-based access: staff and admin accounts see only what they need</li><li>Passwords are stored in encrypted (hashed) form</li><li>Sessions expire automatically and repeated failed sign-ins are blocked</li></ul>
+    <h3>How long we keep it</h3>
+    <p>Patient and queue records are kept only as long as needed for the clinic&rsquo;s purposes. An administrator can delete a patient record on request.</p>
+    <h3>Your rights</h3>
+    <ul>
+      <li><b>Be informed</b> about how your data is collected and used</li>
+      <li><b>Access</b> the personal information we hold about you</li>
+      <li><b>Correct</b> information that is inaccurate or outdated</li>
+      <li><b>Object</b> to the processing of your data</li>
+      <li><b>Erase or block</b> your data when it is no longer needed or was unlawfully obtained</li>
+      <li><b>Data portability</b>: obtain a copy of your data in a usable format</li>
+      <li><b>Claim damages</b> if you are harmed by inaccurate or unlawfully used data</li>
+      <li><b>File a complaint</b> with the National Privacy Commission (privacy.gov.ph)</li>
+    </ul>
+    <h3>Contact us</h3>
+    <p>To use any of these rights, ask at the front desk{% if clinic.privacy_email %} or email <b>{{ clinic.privacy_email }}</b>{% endif %}. {{ clinic.address }}</p>
+    <p class="upd">By registering, you confirm that you have read this notice and consent to the use of your information for these purposes.</p>
+  </div>
+  <div class="dlg-foot"><button type="button" data-close>I understand</button></div>
+</dialog>
+
+<script>
+(function () {
+  var dc = document.getElementById('dlgConfirm'), pv = document.getElementById('dlgPrivacy');
+  var yes = document.getElementById('dcYes'), ico = document.getElementById('dcIco'), pending = null;
+  [dc, pv].forEach(function (d) { d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); });
+  pv.querySelector('[data-close]').addEventListener('click', function () { pv.close(); });
+  document.getElementById('dcNo').addEventListener('click', function () { pending = null; dc.close(); });
+  yes.addEventListener('click', function () {
+    var f = pending; pending = null; dc.close();
+    if (f) { f._ok = true; f.submit(); }
+  });
+  dc.addEventListener('close', function () { pending = null; });
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f.hasAttribute || !f.hasAttribute('data-confirm') || f._ok) return;
+    e.preventDefault();
+    pending = f;
+    var danger = f.hasAttribute('data-danger');
+    document.getElementById('dcTitle').textContent = f.getAttribute('data-title') || 'Are you sure?';
+    document.getElementById('dcMsg').textContent = f.getAttribute('data-confirm');
+    yes.textContent = f.getAttribute('data-ok') || 'Confirm';
+    yes.className = 'dlg-btn' + (danger ? ' danger' : '');
+    ico.className = 'dlg-ico' + (danger ? ' danger' : '');
+    dc.showModal();
+    document.getElementById('dcNo').focus();
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-privacy]');
+    if (a) { e.preventDefault(); pv.showModal(); }
+  });
+  if (location.hash === '#privacy') pv.showModal();
+})();
+</script>

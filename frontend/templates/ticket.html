@@ -1,19 +1,23 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ticket #{{ t.number }} - {{ clinic.name }}</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet"><style>body{font-family:Figtree,"Segoe UI",system-ui,sans-serif;background:#f4f6f8;color:#0f2a43;margin:0;padding:1rem;display:flex;flex-direction:column;align-items:center}
-.tk{width:300px;background:#fff;border:2px dashed #8aa0ba;border-radius:12px;padding:1rem;text-align:center}
-.tk h1{font-size:1.1rem;margin:0}.tk small{color:#60708a}.n{font-size:5rem;font-weight:800;line-height:1;margin:.4rem 0}
-.tk hr{border:0;border-top:1px dashed #8aa0ba;margin:.7rem 0}.tk p{margin:.3rem 0}
-button,a.b{background:#1664af;color:#fff;border:0;border-radius:8px;padding:.55rem 1rem;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+{% include "_head.html" %}
+<style>
+body{background:var(--bg);padding:1.25rem;display:flex;flex-direction:column;align-items:center}
+.tk{width:320px;background:#fff;border:2px dashed #8aa0ba;border-radius:16px;padding:1.2rem;text-align:center}
+.tk img{width:44px;height:44px;border-radius:10px}
+.tk h1{font-size:1.1rem;margin:.4rem 0 0}.tk small{color:var(--mut)}
+.num{font-size:5.5rem;font-weight:800;line-height:1;margin:.3rem 0;letter-spacing:-.03em}
+.tk hr{border:0;border-top:1px dashed #8aa0ba;margin:.8rem 0}.tk p{margin:.3rem 0}
+.qr{width:160px;margin:0 auto}.qr svg{width:100%;height:auto;display:block}
 .no{margin-top:1rem;display:flex;gap:.5rem}
-@media print{body{background:#fff;padding:0}.no{display:none}.tk{border:1px solid #000;border-radius:0;width:100%}@page{margin:5mm}}</style></head><body>
-<div class="tk"><img src="/logo.png" alt="" width="44" height="44"><h1>{{ clinic.name }}</h1><small>{{ t.date }} &middot; {{ t.time }}</small><hr>
-<small>Your queue number</small><div class="n">#{{ t.number }}</div><hr>
-<div>{{ qr|safe }}</div>
+@media print{body{background:#fff;padding:0}.no{display:none}.tk{border:1px solid #000;border-radius:0;width:100%}@page{margin:5mm}}
+</style></head><body>
+<div class="tk"><img src="{{ clinic.logo }}" alt=""><h1>{{ clinic.name }}</h1><small>{{ t.date }}, {{ t.time }}</small><hr>
+<small>Your queue number</small><div class="num">#{{ t.number }}</div><hr>
+<div class="qr">{{ qr|safe }}</div>
 <p>Ticket code: <b>{{ code }}</b></p>
-<small>Scan the QR code or enter the code at the clinic website to follow your turn.</small></div>
-<div class="no"><button onclick="window.print()">Print</button><a class="b" href="/">Close</a></div>
+<small>Scan the QR code or enter the code on the clinic website to follow your turn.</small></div>
+<div class="no"><button onclick="window.print()">Print</button><a class="btn alt" href="/">Close</a></div>
 {% if auto %}<script>window.addEventListener("load",function(){window.print()})</script>{% endif %}
 </body></html>

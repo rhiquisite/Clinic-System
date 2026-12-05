@@ -1,21 +1,19 @@
 {% extends "base.html" %}
+{% block title %}Patients - {{ clinic.name }}{% endblock %}
 {% block body %}
-<h2>Patient Records</h2>
-<form method="get" id="pf">
-<input name="q" id="q" value="{{ q }}" placeholder="Search name or contact number" style="min-width:260px" autofocus
- onfocus="var v=this.value;this.value='';this.value=v" oninput="clearTimeout(window.t);window.t=setTimeout(function(){document.getElementById('pf').submit()},400)">
-<select name="sex" onchange="this.form.submit()">
-<option value="">All sexes</option>
-<option {{ 'selected' if sex == 'Male' }}>Male</option>
-<option {{ 'selected' if sex == 'Female' }}>Female</option></select>
+<div class="pagehead"><div><h1>Patient records</h1><p>{{ rows|length }} shown (up to 100).</p></div></div>
+<form method="get" id="pf" class="row" style="margin-bottom:1.25rem">
+<div class="search"><svg class="ic"><use href="#i-search"/></svg><input name="q" id="q" value="{{ q }}" placeholder="Search name or contact number" aria-label="Search patients" autocomplete="off"></div>
+<select name="sex" aria-label="Sex" onchange="this.form.submit()"><option value="">All sexes</option><option {{ 'selected' if sex == 'Male' }}>Male</option><option {{ 'selected' if sex == 'Female' }}>Female</option></select>
 <a class="btn alt" href="/admin/patients">Clear</a></form>
-<p>{{ rows|length }} patient(s) shown (max 100)</p>
-<table><tr><th>Patient</th><th>Birthdate</th><th>Sex</th><th>Contact</th><th>Visits</th><th></th></tr>
-{% for p in rows %}<tr><td>{{ p.first }} {{ p.last }}</td><td>{{ p.birthdate }}</td><td>{{ p.sex }}</td>
-<td>{{ p.contact or '-' }}</td><td>{{ p.visits }}</td>
-<td><form method="post" action="/admin/patients/{{ p.id }}/delete"
-data-msg="Delete {{ p.first }} {{ p.last }} and their {{ p.visits }} queue record(s)? This cannot be undone."
-onsubmit="return confirm(this.dataset.msg)">
-<button>Delete</button></form></td></tr>
-{% else %}<tr><td colspan="6">No patients found.</td></tr>{% endfor %}</table>
+<script>
+(function(){var q=document.getElementById('q'),t;
+q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(function(){q.form.submit()},450)});
+if(q.value){q.focus();q.setSelectionRange(q.value.length,q.value.length)}})();
+</script>
+<div class="tablewrap"><table><tr><th>Patient</th><th>Birthdate</th><th>Sex</th><th>Contact</th><th>Visits</th><th></th></tr>
+{% for p in rows %}<tr><td><b>{{ p.first }} {{ p.last }}</b></td><td class="nw">{{ p.birthdate }}</td><td>{{ p.sex }}</td><td>{{ p.contact or '-' }}</td><td class="n">{{ p.visits }}</td>
+<td><form method="post" action="/admin/patients/{{ p.id }}/delete" data-confirm="Delete {{ p.first }} {{ p.last }} and their {{ p.visits }} queue record(s)? This cannot be undone." data-title="Delete patient" data-ok="Delete" data-danger>
+<button class="danger sm"><svg class="ic" style="width:16px;height:16px"><use href="#i-trash"/></svg>Delete</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="empty">No patients found.</td></tr>{% endfor %}</table></div>
 {% endblock %}

@@ -1,28 +1,29 @@
 {% extends "base.html" %}
+{% block title %}Users - {{ clinic.name }}{% endblock %}
 {% block body %}
-<h2>User Accounts</h2>
-<form method="post" action="/admin/users/create" id="addUser" style="flex-direction:column;align-items:flex-start"><b>Add user</b>
-<div class="row">
-<input name="username" placeholder="Username" required> <input name="full_name" placeholder="Full name" required>
-<select name="role"><option>staff</option><option>admin</option></select>
-<input name="password" type="password" placeholder="Password (8+)" required>
-<input name="confirm" type="password" placeholder="Confirm" required> <button>Create</button></div>
-<span id="pwErr" class="err" style="display:none">Passwords do not match.</span></form>
+<div class="pagehead"><div><h1>User accounts</h1><p>Create staff and admin logins, reset passwords, or deactivate access.</p></div></div>
+<form method="post" action="/admin/users/create" id="addUser" class="card">
+<h2>Add user</h2>
+<div class="fgrid">
+<div class="field"><label for="un">Username</label><input id="un" name="username" required autocomplete="off"></div>
+<div class="field"><label for="fn">Full name</label><input id="fn" name="full_name" required></div>
+<div class="field"><label for="rl">Role</label><select id="rl" name="role"><option>staff</option><option>admin</option></select></div>
+<div class="field"><label for="pw">Password (8+ characters)</label><input id="pw" name="password" type="password" required autocomplete="new-password"></div>
+<div class="field"><label for="cf">Confirm password</label><input id="cf" name="confirm" type="password" required autocomplete="new-password"></div></div>
+<p id="pwErr" style="display:none;color:var(--bad);font-weight:600;margin:0 0 1rem">Passwords do not match.</p>
+<button>Create user</button></form>
 <script>
 document.getElementById('addUser').addEventListener('submit', function(e){
   var f = e.target, err = document.getElementById('pwErr');
-  if (f.password.value !== f.confirm.value) {
-    e.preventDefault();
-    f.confirm.value = '';
-    err.style.display = 'inline';
-    f.confirm.focus();
-  } else { err.style.display = 'none'; }
+  if (f.password.value !== f.confirm.value) { e.preventDefault(); f.confirm.value=''; err.style.display='block'; f.confirm.focus(); }
+  else { err.style.display='none'; }
 });
 </script>
-<table><tr><th>Username</th><th>Full name</th><th>Role</th><th>Status</th><th>Reset password</th><th></th></tr>
-{% for r in rows %}<tr><td>{{ r.username }}{{ ' (you)' if r.user_id == me }}</td><td>{{ r.full_name }}</td><td>{{ r.role }}</td>
-<td>{{ 'Active' if r.is_active else 'Inactive' }}</td>
-<td><form method="post" action="/admin/users/{{ r.user_id }}/password"><input name="password" type="password" placeholder="New password" required> <button>Reset</button></form></td>
-<td><form method="post" action="/admin/users/{{ r.user_id }}/active"><input type="hidden" name="active" value="{{ 0 if r.is_active else 1 }}">
-<button {% if r.is_active %}onclick="return confirm('Deactivate {{ r.username }}?')"{% endif %}>{{ 'Deactivate' if r.is_active else 'Activate' }}</button></form></td></tr>{% endfor %}</table>
+<div class="tablewrap"><table><tr><th>Username</th><th>Full name</th><th>Role</th><th>Status</th><th>Reset password</th><th></th></tr>
+{% for r in rows %}<tr><td><b>{{ r.username }}</b>{{ ' (you)' if r.user_id == me }}</td><td>{{ r.full_name }}</td>
+<td><span class="pill b-{{ r.role }}">{{ r.role|capitalize }}</span></td>
+<td><span class="pill {{ 'b-active' if r.is_active else 'b-inactive' }}">{{ 'Active' if r.is_active else 'Inactive' }}</span></td>
+<td><form method="post" action="/admin/users/{{ r.user_id }}/password" class="row" style="flex-wrap:nowrap"><input name="password" type="password" placeholder="New password" required autocomplete="new-password" style="min-width:150px"><button class="alt sm">Reset</button></form></td>
+<td><form method="post" action="/admin/users/{{ r.user_id }}/active"{% if r.is_active %} data-confirm="Deactivate {{ r.username }}? They will be signed out and unable to log in." data-title="Deactivate account" data-ok="Deactivate" data-danger{% endif %}>
+<input type="hidden" name="active" value="{{ 0 if r.is_active else 1 }}"><button class="{{ 'alt' if r.is_active else '' }} sm">{{ 'Deactivate' if r.is_active else 'Activate' }}</button></form></td></tr>{% endfor %}</table></div>
 {% endblock %}

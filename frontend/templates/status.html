@@ -1,14 +1,24 @@
-{% extends "base.html" %}
-{% block head %}<meta http-equiv="refresh" content="15">{% endblock %}
+{% extends "public.html" %}
+{% block title %}Ticket #{{ t.number }} - {{ clinic.name }}{% endblock %}
+{% block live %}data-live="10"{% endblock %}
 {% block body %}
-<div class="card" style="text-align:center"><span class="muted">Your queue number &middot; {{ t.date }} &middot; Code {{ code }}</span>
-<p class="big" style="font-size:4.5rem">#{{ t.number }}</p>
-{% if t.status == 'waiting' %}<p>Patients ahead of you: <b>{{ t.ahead }}</b><br>Estimated wait: about <b>{{ t.wait }}</b> minutes</p>
-{% elif t.status == 'called' %}<p class="msg ok big" style="font-size:1.6rem">It's your turn. Please proceed to the clinic.</p>
-{% elif t.status == 'serving' %}<p>You are being served.</p>
-{% elif t.status == 'cancelled' %}<p class="msg err">This ticket was cancelled. Please ask the front desk for a new one.</p>
-{% else %}<p>Completed. Thank you!</p>{% endif %}
-<p class="muted">Now serving: <b>{{ '#' ~ t.now if t.now else '-' }}</b>. This page refreshes automatically.</p>
-{{ qr|safe }}
-<p class="row" style="justify-content:center"><a class="btn" href="/t/{{ code }}/print?auto=1" target="_blank">Print ticket</a><a class="btn alt" href="/">Back</a></p></div>
+{% set idx = {'waiting':0,'called':1,'serving':2,'completed':3}.get(t.status, 0) %}
+<section class="tkt">
+<div class="tkt-top"><p>Your queue number</p><p class="tkt-num">#{{ t.number }}</p>
+<span class="pill b-{{ t.status }}">{{ {'waiting':'Waiting','called':'Your turn','serving':'Being served','completed':'Completed','cancelled':'Cancelled'}[t.status] }}</span></div>
+<div class="tkt-body">
+{% if t.status == 'waiting' %}
+{% if t.ahead == 0 %}<p class="ahead">Next</p><p>You&rsquo;re next. Please stay close to the clinic.</p>
+{% else %}<p class="ahead">{{ t.ahead }}</p><p>patient(s) ahead of you</p><p class="muted">About {{ t.wait }} minutes</p>{% endif %}
+{% elif t.status == 'called' %}<div class="alert ok" style="margin:0">It&rsquo;s your turn. Please proceed to the clinic.</div>
+{% elif t.status == 'serving' %}<p><b>You are being served.</b></p>
+{% elif t.status == 'cancelled' %}<div class="alert err" style="margin:0">This ticket was cancelled. Please ask the front desk for a new one.</div>
+{% else %}<p><b>Completed. Thank you!</b></p>{% endif %}
+{% if t.status != 'cancelled' %}<ol class="track">{% for s in ['Waiting','Called','Being served','Done'] %}<li class="{{ 'done' if loop.index0 < idx or idx == 3 else ('now' if loop.index0 == idx else '') }}">{{ s }}</li>{% endfor %}</ol>{% endif %}
+<p class="muted" style="margin-top:1rem">Now serving: <b style="color:var(--ink)">{{ '#' ~ t.now if t.now else 'none yet' }}</b>. This page updates by itself.</p>
+</div>
+<div class="tear"></div>
+<div class="tkt-qr"><div class="qr">{{ qr|safe }}</div><p class="muted" style="margin:0 0 1rem">Ticket code <b style="color:var(--ink)">{{ code }}</b>, {{ t.date }}</p>
+<a class="btn alt" href="/t/{{ code }}/print?auto=1" target="_blank" rel="noopener"><svg class="ic"><use href="#i-print"/></svg>Print ticket</a></div>
+</section>
 {% endblock %}

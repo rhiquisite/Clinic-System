@@ -1,124 +1,105 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ clinic.name }}</title>
-<link rel="icon" href="/favicon.png" type="image/png"><link rel="shortcut icon" href="/favicon.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+{% include "_head.html" %}
 <style>
-:root{--ink:#0f2a43;--muted:#5a7088;--teal:#1664af;--teal-d:#0f4f8c;--mist:#eaf2fa;--paper:#f9fbfe;--peach:#f2b98f;--line:#dbe5ef}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 1.5rem}
 .notice{background:var(--ink);color:#fff;text-align:center;font-size:.9rem;padding:.5rem 1rem}
-header{background:#fff;border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:72px;flex-wrap:wrap}
-.brand{font-weight:800;font-size:1.15rem;text-decoration:none;color:var(--teal-d);display:flex;align-items:center;gap:.6rem}
-.brand img{width:32px;height:32px;display:block}
+header.top{background:#fff;border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:72px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.15rem;text-decoration:none;color:var(--accd);display:flex;align-items:center;gap:.6rem}
 nav ul{display:flex;gap:1.75rem;list-style:none;margin:0;padding:0;flex-wrap:wrap}
-nav a{text-decoration:none;font-weight:600;font-size:.95rem}nav a:hover{color:var(--teal)}
-.hero{background:var(--mist)}
+nav a{text-decoration:none;font-weight:600;font-size:.95rem;color:var(--ink)}nav a:hover{color:var(--acc)}
+.hero{background:var(--tint)}
 .hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:3rem;align-items:center;padding-top:4rem;padding-bottom:4rem}
-h1{font-size:clamp(2.2rem,4.6vw,3.5rem);line-height:1.08;margin:0 0 1rem;font-weight:800;letter-spacing:-.02em}
-.lead{font-size:1.15rem;color:var(--muted);max-width:34rem;margin:0 0 1.75rem}
-.check{display:flex;gap:.5rem;max-width:30rem;flex-wrap:wrap}
-.check input{flex:1 1 12rem;font:inherit;font-size:1.05rem;padding:.85rem 1rem;border:1.5px solid var(--line);border-radius:10px;background:#fff;text-transform:uppercase;letter-spacing:.08em}
-.check input::placeholder{text-transform:none;letter-spacing:0}
-.btn{font:inherit;font-weight:700;background:var(--teal);color:#fff;border:0;border-radius:10px;padding:.85rem 1.5rem;cursor:pointer}
-.btn:hover{background:var(--teal-d)}
-.hint{font-size:.9rem;color:var(--muted);margin:.75rem 0 0}
-.msg{max-width:30rem;padding:.6rem .9rem;border-radius:8px;margin:0 0 1rem;font-weight:600;background:#fdecea;color:#a3281b}
-.msg.ok{background:#e6f4ea;color:#1e6b36}
-.photo{position:relative}
-.photo img.hero-img{display:block;width:100%;height:auto;border-radius:20px;aspect-ratio:4/3.4;object-fit:cover}
-.art{aspect-ratio:4/3.4;border-radius:20px;background:linear-gradient(135deg,var(--teal),var(--teal-d));display:grid;place-items:center}
-.art[hidden]{display:none}
-.live{position:absolute;left:-1.5rem;bottom:1.75rem;background:#fff;border-radius:14px;padding:1rem 1.4rem;box-shadow:0 12px 32px rgba(15,42,67,.18);min-width:13rem}
-.live small{display:flex;align-items:center;gap:.5rem;color:var(--muted);font-weight:600}
+.hero h1{font-size:clamp(2.2rem,4.6vw,3.4rem);line-height:1.08;margin:0 0 1rem;font-weight:800}
+.lead{font-size:1.15rem;color:var(--mut);max-width:34rem;margin:0 0 1.75rem}
+.lookup{display:flex;gap:.5rem;max-width:30rem;flex-wrap:wrap}
+.lookup input{flex:1 1 12rem;font-size:1.05rem;padding:.85rem 1rem;text-transform:uppercase;letter-spacing:.08em}
+.lookup input::placeholder{text-transform:none;letter-spacing:0}
+.hint{font-size:.9rem;color:var(--mut);margin:.75rem 0 0}
+.stage{position:relative;aspect-ratio:4/3.4;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,var(--acc),var(--accd) 70%,#0c3a66)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage .plus{position:absolute;right:-40px;top:-40px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08)}
+.board{position:absolute;left:1.25rem;right:1.25rem;bottom:1.25rem;background:#fff;border-radius:18px;padding:1.1rem 1.4rem;box-shadow:0 18px 40px -16px rgba(15,42,67,.45);display:flex;justify-content:space-between;align-items:flex-end;gap:1rem}
+.board small{display:flex;align-items:center;gap:.5rem;color:var(--mut);font-weight:600}
 .dot{width:.6rem;height:.6rem;border-radius:50%;background:#2fb26a;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35}}
-.live strong{display:block;font-size:2.6rem;line-height:1.1;color:var(--teal-d);font-weight:800;margin-top:.25rem}
-.live span{font-size:.9rem;color:var(--muted)}
+.board strong{display:block;font-size:2.8rem;line-height:1.1;color:var(--accd);font-weight:800;letter-spacing:-.02em}
+.board .w{text-align:right;color:var(--mut);font-size:.9rem}.board .w b{display:block;font-size:2rem;color:var(--ink);line-height:1.1}
 section{padding:4.5rem 0}
-h2{font-size:clamp(1.6rem,3vw,2.1rem);margin:0 0 .5rem;letter-spacing:-.01em}
-.sub{color:var(--muted);margin:0 0 2.25rem;max-width:36rem}
-.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem}
-.services div{border-left:4px solid var(--peach);padding:.25rem 0 .25rem 1rem;font-weight:700;font-size:1.1rem}
-.steps{background:var(--mist)}
-.steps ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2rem;list-style:none;padding:0;margin:0;counter-reset:s}
-.steps li{counter-increment:s;padding-top:1rem;border-top:3px solid var(--teal)}
-.steps li::before{content:counter(s);display:block;font-weight:800;font-size:1.8rem;color:var(--teal)}
-.steps b{display:block;font-size:1.1rem}.steps p{margin:.25rem 0 0;color:var(--muted)}
-.info{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
-.info h3{margin:0 0 .4rem}.info p{margin:0;color:var(--muted)}
-footer{background:var(--ink);color:#c3d4e6;padding:2rem 0;font-size:.9rem}
-footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-footer a{color:#fff}
-@media(max-width:820px){.hero .wrap,.info{grid-template-columns:1fr}.live{left:1rem}nav ul{gap:1rem}}
+.sub{color:var(--mut);margin:0 0 2.25rem;max-width:36rem}
+h2.t{font-size:clamp(1.6rem,3vw,2.1rem);margin:0 0 .5rem}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+.services div{display:flex;align-items:center;gap:.9rem;background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem;font-weight:700}
+.services .ic{width:42px;height:42px;padding:10px;border-radius:12px;background:var(--tint);color:var(--acc)}
+.steps{background:#fff;border-block:1px solid var(--line)}
+.steps ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2rem;list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;padding-top:1rem;border-top:3px solid var(--acc)}
+.steps li::before{content:counter(s);display:block;font-weight:800;font-size:1.8rem;color:var(--acc)}
+.steps b{display:block;font-size:1.1rem}.steps p{margin:.25rem 0 0;color:var(--mut)}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.info .box{display:flex;gap:1rem;background:#fff;border:1px solid var(--line);border-radius:16px;padding:1.4rem}
+.info .ic{width:44px;height:44px;padding:11px;border-radius:12px;background:var(--tint);color:var(--acc)}
+.info h2{margin:0 0 .25rem}.info p{margin:0;color:var(--mut)}
+footer.bot{background:var(--ink);color:#c3d4e6;padding:2rem 0;font-size:.9rem}
+footer.bot .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}footer.bot a{color:#fff}
+@media(max-width:820px){.hero .wrap,.info{grid-template-columns:1fr}nav ul{gap:1rem}}
 @media(prefers-reduced-motion:reduce){.dot{animation:none}html{scroll-behavior:auto}}
+html{scroll-behavior:smooth}
 </style></head><body>
+{% include "_icons.html" %}
 {% for a in clinic.announcements %}<div class="notice">{{ a }}</div>{% endfor %}
-<header><div class="wrap">
-<a class="brand" href="/"><img src="/logo.png" alt="">{{ clinic.name }}</a>
-<nav aria-label="Main"><ul>
-<li><a href="#top">Home</a></li><li><a href="#services">Services</a></li>
-<li><a href="#how">How it works</a></li><li><a href="#visit">Hours &amp; location</a></li></ul></nav>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="{{ clinic.logo }}" alt="">{{ clinic.name }}</a>
+<nav aria-label="Main"><ul><li><a href="#services">Services</a></li><li><a href="#how">How it works</a></li><li><a href="#visit">Hours &amp; location</a></li></ul></nav>
 </div></header>
 
-<main id="top">
+<main>
 <div class="hero"><div class="wrap">
 <div>
 {% set msg = request.query_params.get('msg') %}
-{% if msg %}<p class="msg {{ 'ok' if request.query_params.get('ok') }}" role="alert">{{ msg }}</p>{% endif %}
-<h1>See your place in line, from anywhere in the clinic.</h1>
-<p class="lead">Get a ticket at the front desk, then follow your number on your phone. No need to keep asking how many patients are ahead.</p>
-<form class="check" method="post" action="/check">
+{% if msg %}<div class="alert {{ 'ok' if request.query_params.get('ok') else 'err' }}" role="alert" style="max-width:30rem">{{ msg }}</div>{% endif %}
+<h1>Follow your queue number from anywhere in the clinic.</h1>
+<p class="lead">Get a ticket at the front desk, then watch your turn on your phone. No need to keep asking how many patients are ahead.</p>
+<form class="lookup" method="post" action="/check">
 <input name="code" placeholder="Enter ticket code" aria-label="Ticket code" required autocomplete="off" maxlength="12">
-<button class="btn">Check my queue</button></form>
-<p class="hint">You can also scan the QR code printed on your ticket.</p>
+<button class="lg">Check my queue</button></form>
+<p class="hint">No code handy? Scan the QR code printed on your ticket.</p>
 </div>
-<div class="photo">
-{% if clinic.hero %}
-<img class="hero-img" src="{{ clinic.hero }}" alt="A doctor showing a patient information on a tablet"
-     onerror="this.remove();document.getElementById('heroart').hidden=false">
-{% endif %}
-<div id="heroart" class="art" {% if clinic.hero %}hidden{% endif %} aria-hidden="true">
-<svg viewBox="0 0 200 170" width="70%" fill="none">
-<rect x="20" y="30" width="160" height="110" rx="14" fill="#fff" opacity=".12"/>
-<circle cx="100" cy="85" r="42" fill="#fff" opacity=".18"/>
-<path d="M88 55h24v24h24v24h-24v24H88v-24H64V79h24z" fill="#fff"/></svg></div>
-<div class="live" aria-live="polite">
-<small><i class="dot"></i>Now serving</small>
-<strong id="now">{% for p in active %}#{{ p.number }}{% if not loop.last %}, {% endif %}{% else %}&ndash;{% endfor %}</strong>
-<span><b id="wait">{{ waiting_count }}</b> waiting</span>
-</div></div>
+<div class="stage">
+{% if clinic.hero %}<img src="{{ clinic.hero }}" alt="" onerror="this.remove()">{% endif %}
+<span class="plus"></span>
+<div class="board" aria-live="polite">
+<div><small><i class="dot"></i>Now serving</small>
+<strong id="now">{% for p in active %}#{{ p.number }}{% if not loop.last %}, {% endif %}{% else %}&ndash;{% endfor %}</strong></div>
+<div class="w"><b id="wait">{{ waiting_count }}</b>waiting</div></div>
+</div>
 </div></div>
 
 <section id="services"><div class="wrap">
-<h2>Our Services</h2><p class="sub">Walk in during clinic hours. Patients are served in the order they register.</p>
-<div class="services">{% for s in clinic.services %}<div>{{ s }}</div>{% endfor %}</div>
+<h2 class="t">Our services</h2><p class="sub">Walk in during clinic hours. Patients are served in the order they register.</p>
+<div class="services">{% for s in clinic.services %}<div><svg class="ic"><use href="#i-pulse"/></svg>{{ s }}</div>{% endfor %}</div>
 </div></section>
 
 <section id="how" class="steps"><div class="wrap">
-<h2>How the Queue Works</h2><p class="sub">Whoever is registered first is called first.</p>
+<h2 class="t">How the queue works</h2><p class="sub">Whoever registers first is called first.</p>
 <ol>
 <li><b>Register at the front desk</b><p>Staff record your basic details and give you a queue number.</p></li>
-<li><b>Keep your ticket</b><p>Your ticket has a code and a QR code you can scan with your phone camera.</p></li>
+<li><b>Keep your ticket</b><p>It has a code and a QR code you can scan with your phone camera.</p></li>
 <li><b>Watch your turn</b><p>See how many patients are ahead of you. The page updates by itself.</p></li>
 <li><b>Proceed when called</b><p>When your number is called, the page tells you it&rsquo;s your turn.</p></li>
 </ol></div></section>
 
 <section id="visit"><div class="wrap info">
-<div><h2>Clinic hours</h2><p>{{ clinic.hours }}</p></div>
-<div><h2>Find us</h2><p>{{ clinic.address }}</p></div>
+<div class="box"><svg class="ic"><use href="#i-clock"/></svg><div><h2>Clinic hours</h2><p>{{ clinic.hours }}</p></div></div>
+<div class="box"><svg class="ic"><use href="#i-pin"/></svg><div><h2>Find us</h2><p>{{ clinic.address }}</p></div></div>
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>&copy; {{ clinic.name }}</span>
-<span>From registration to recovery, one line at a time.</span></div></footer>
-
+<footer class="bot"><div class="wrap"><span>&copy; {{ clinic.name }}</span><a href="#privacy" data-privacy>Data privacy notice</a></div></footer>
+{% include "_dialogs.html" %}
+<script src="/app.js" defer></script>
 <script>
 async function tick(){try{const r=await fetch('/api/board',{cache:'no-store'});if(!r.ok)return;const d=await r.json();
 document.getElementById('now').textContent=d.now.length?d.now.map(n=>'#'+n).join(', '):'\u2013';

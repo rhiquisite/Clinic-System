@@ -1,217 +1,68 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sign in – {{ clinic.name }}</title>
-<link rel="icon" href="/favicon.png" type="image/png"><link rel="shortcut icon" href="/favicon.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in - {{ clinic.name }}</title>
+{% include "_head.html" %}
 <style>
-:root{--ink:#0f2a43;--acc:#1664af;--accd:#0f4f8c;--tint:#eaf2fa;--bg:#f5f8fc;--line:#dbe5ef;--mut:#5a7088;--err:#8f2620;--errbg:#fdf1f0;--errline:#f1c6c2;--ok:#14613a;--okbg:#eef9f2;--okline:#bfe5cf;--r:14px}
-*{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;font-family:Figtree,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
-
-/* scene panel */
-.scene{position:relative;overflow:hidden;color:#fff;padding:2.2rem 2.6rem;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(120% 90% at 20% 0%,#1664af 0%,#0f4f8c 38%,#0f2a43 100%)}
+body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:100vh}
+.scene{position:relative;overflow:hidden;color:#fff;padding:2.2rem 2.6rem;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(120% 90% at 20% 0%,#1664af 0%,#0f4f8c 40%,#0f2a43 100%)}
 .scene::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.09) 1px,transparent 1.5px) 0 0/22px 22px;mask-image:linear-gradient(180deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%)}
 .scene>*{position:relative}
-.brand{display:flex;align-items:center;gap:.7rem;font-weight:800;font-size:1.15rem}
-.brand img{width:38px;height:38px;border-radius:50%;background:#fff;padding:2px}
-.scene h1{font-size:clamp(1.7rem,2.6vw,2.5rem);line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:1.4rem 0 .5rem;max-width:15ch}
+.scene .brand{display:flex;align-items:center;gap:.7rem;font-weight:800;font-size:1.15rem}.scene .brand img{background:#fff;padding:3px}
+.scene h1{font-size:clamp(1.8rem,2.8vw,2.7rem);line-height:1.1;margin:1.4rem 0 .6rem;max-width:14ch}
 .scene p{margin:0;color:#cfe0f2;max-width:36ch}
-.art{width:100%;max-width:640px;margin:0 auto;display:block}
-.facts{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;font-size:.9rem;color:#cfe0f2}
-.facts b{color:#fff;font-weight:600}
-
-/* form panel */
-.panel{position:relative;display:flex;align-items:center;justify-content:center;padding:4.5rem 1.5rem 2rem;background:radial-gradient(60% 40% at 100% 0%,var(--tint),transparent 70%),var(--bg)}
-.home{position:absolute;top:1.3rem;left:1.5rem;display:inline-flex;align-items:center;gap:.5rem;text-decoration:none;color:var(--accd);font-weight:700;font-size:.92rem;background:#fff;border:1px solid var(--line);border-radius:999px;padding:.5rem 1rem .5rem .8rem;transition:background .15s,border-color .15s,transform .15s,box-shadow .15s}
-.home svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.home:hover{background:var(--tint);border-color:var(--acc);transform:translateX(-2px);box-shadow:0 6px 14px -8px rgba(22,100,175,.5)}
-.home:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.clock{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.1rem;padding:.35rem .8rem;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-size:.88rem;font-weight:600;color:#fff}
-.clock i{width:8px;height:8px;border-radius:50%;background:#5fd39a;box-shadow:0 0 0 0 rgba(95,211,154,.7);animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(95,211,154,0)}100%{box-shadow:0 0 0 0 rgba(95,211,154,0)}}
-.art .float{animation:bob 6s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-6px)}}
-.card{position:relative;overflow:hidden}
-.card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--acc),var(--accd) 60%,var(--ink))}
-.cap{display:none;align-items:center;gap:.4rem;margin:-.6rem 0 1rem;font-size:.82rem;font-weight:600;color:var(--accd)}
-.cap.on{display:flex}
-button.go{background:linear-gradient(180deg,var(--acc),var(--accd));display:flex;align-items:center;justify-content:center;gap:.6rem;box-shadow:0 10px 20px -12px rgba(22,100,175,.8)}
-button.go:hover{background:linear-gradient(180deg,#1b72c4,var(--accd))}
-button.go[disabled]{opacity:.85;cursor:progress}
-.spin{display:none;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
-button.go[disabled] .spin{display:block}
-@keyframes sp{to{transform:rotate(360deg)}}
-.badges{display:flex;justify-content:center;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
-.badges span{font-size:.78rem;font-weight:600;color:var(--accd);background:var(--tint);border-radius:999px;padding:.25rem .7rem}
-.card{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:2rem 1.8rem;box-shadow:0 18px 40px -22px rgba(15,42,67,.35)}
-.card h2{font-size:1.65rem;font-weight:800;margin:0 0 .25rem;letter-spacing:-.015em}
-.sub{color:var(--mut);margin:0 0 1.4rem;font-size:.95rem}
-label{display:block;font-weight:600;font-size:.9rem;margin:0 0 .35rem}
-.field{position:relative;margin-bottom:1.1rem}
-.field svg.i{position:absolute;left:.85rem;top:50%;width:18px;height:18px;transform:translateY(-50%);stroke:var(--mut);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.75rem .9rem .75rem 2.5rem;transition:border-color .15s,box-shadow .15s,background .15s}
-input:focus{outline:none;background:#fff;border-color:var(--acc);box-shadow:0 0 0 3px var(--tint)}
-.eye{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mut);font:inherit;font-size:.82rem;font-weight:600;padding:.4rem .6rem;border-radius:8px;cursor:pointer}
-.eye:hover{background:var(--tint);color:var(--accd)}
-.eye:focus-visible,button.go:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#pw{padding-right:4.2rem}
-button.go{width:100%;font:inherit;font-weight:700;color:#fff;background:var(--acc);border:0;border-radius:10px;padding:.8rem 1rem;cursor:pointer;transition:background .15s,transform .1s}
-button.go:hover{background:var(--accd)}
-button.go:active{transform:translateY(1px)}
-.msg{padding:.7rem 1rem;border-radius:10px;margin-bottom:1.1rem;border:1px solid var(--errline);border-left-width:4px;background:var(--errbg);color:var(--err);font-weight:500;font-size:.92rem}
-.msg.ok{border-color:var(--okline);background:var(--okbg);color:var(--ok)}
-.foot{margin:1.3rem 0 0;font-size:.85rem;color:var(--mut);text-align:center}
-
-/* one orchestrated moment: the heartbeat draws once */
+.art{width:100%;max-width:520px;margin:1rem auto;display:block}
+.facts{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;font-size:.9rem;color:#cfe0f2}.facts b{color:#fff}
 .beat{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 2.2s .3s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion:reduce){.beat{animation:none;stroke-dashoffset:0}.art .float,.clock i{animation:none}}
-
-@media (max-width:900px){
- body{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:100%}
- .scene{padding:1.4rem 1.4rem 0}
- .scene h1{margin-top:1rem}.facts{display:none}
- .art{max-width:420px;margin-top:.6rem}
- .panel{padding:4.2rem 1rem 2rem}
- .home{left:1rem}
-}
-</style></head>
-<body>
+.panel{position:relative;display:flex;align-items:center;justify-content:center;padding:4.5rem 1.5rem 2rem}
+.home{position:absolute;top:1.3rem;left:1.5rem;display:inline-flex;align-items:center;gap:.5rem;text-decoration:none;color:var(--accd);font-weight:700;font-size:.92rem;background:#fff;border:1px solid var(--line);border-radius:999px;padding:.5rem 1rem .5rem .8rem}
+.home:hover{background:var(--tint);border-color:var(--acc)}
+.box{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:2rem 1.8rem;box-shadow:var(--sh)}
+.box h2{font-size:1.65rem;margin:0 0 .25rem}.sub{color:var(--mut);margin:0 0 1.4rem}
+.pwrap{position:relative}.pwrap input{width:100%;padding-right:4.5rem}
+.eye{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);background:none;color:var(--mut);border:0;font-size:.82rem;padding:.4rem .6rem}
+.eye:hover{background:var(--tint);color:var(--accd)}
+.cap{display:none;margin:-.4rem 0 1rem;font-size:.85rem;font-weight:600;color:var(--accd)}.cap.on{display:block}
+button.go{width:100%;padding:.85rem}
+.spin{display:none;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+button.go[disabled] .spin{display:block}button.go[disabled]{opacity:.85;cursor:progress}
+@keyframes sp{to{transform:rotate(360deg)}}
+.foot{margin:1.3rem 0 0;font-size:.85rem;color:var(--mut);text-align:center}
+@media(max-width:900px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr}.scene{padding:1.4rem}.facts,.art{display:none}.panel{padding:4.2rem 1rem 2rem}}
+@media(prefers-reduced-motion:reduce){.beat{animation:none;stroke-dashoffset:0}}
+</style></head><body>
+{% include "_icons.html" %}
 {% set msg = request.query_params.get('msg') %}
-{% set ok = request.query_params.get('ok') %}
-
-<section class="scene" aria-label="Clinic illustration">
- <div>
-  <div class="brand"><img src="/logo.png" alt="">{{ clinic.name }}</div>
-  <h1>Every patient, in their turn.</h1>
-  <p>Sign in to see who is waiting, who is next, and what the doctor needs to know.</p>
-  <div class="clock"><i></i><span id="now">Clinic open</span></div>
- </div>
-
- <svg class="art" viewBox="0 0 600 440" role="img" aria-label="A doctor reviewing a patient's background chart beside an exam bed">
-  <!-- floor -->
-  <ellipse cx="300" cy="404" rx="270" ry="22" fill="#0f2a43" opacity=".45"/>
-  <!-- window glow -->
-  <circle cx="470" cy="150" r="92" fill="#fff" opacity=".07"/><circle cx="470" cy="150" r="58" fill="#fff" opacity=".07"/>
-
-  <!-- patient background card -->
-  <g transform="translate(168 28)"><g class="float">
-   <rect width="236" height="150" rx="16" fill="#fff"/>
-   <rect width="236" height="38" rx="16" fill="#eaf2fa"/><rect y="22" width="236" height="16" fill="#eaf2fa"/>
-   <circle cx="22" cy="19" r="6" fill="#1664af"/>
-   <text x="38" y="24" font-family="Figtree,sans-serif" font-size="13" font-weight="700" fill="#0f2a43">Patient background</text>
-   <g font-family="Figtree,sans-serif" font-size="11.5" fill="#5a7088">
-    <text x="18" y="64">Allergies</text><text x="218" y="64" text-anchor="end" font-weight="600" fill="#0f2a43">None reported</text>
-    <text x="18" y="86">Last visit</text><text x="218" y="86" text-anchor="end" font-weight="600" fill="#0f2a43">12 Oct 2026</text>
-    <text x="18" y="108">Concern</text><text x="218" y="108" text-anchor="end" font-weight="600" fill="#0f2a43">Check-up</text>
-   </g>
-   <path class="beat" d="M16 134 H70 L82 116 L96 148 L108 126 L118 134 H220" fill="none" stroke="#1664af" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  </g></g>
-  <!-- waiting chip -->
-  <g transform="translate(22 74)"><g class="float" style="animation-delay:-2s">
-   <rect width="120" height="46" rx="12" fill="#fff"/>
-   <text x="14" y="20" font-family="Figtree,sans-serif" font-size="10.5" fill="#5a7088">Waiting</text>
-   <text x="14" y="38" font-family="Figtree,sans-serif" font-size="17" font-weight="800" fill="#0f2a43">6 patients</text>
-  </g></g>
-  <!-- queue chip -->
-  <g transform="translate(402 150)"><g class="float" style="animation-delay:-4s">
-   <rect width="128" height="46" rx="12" fill="#fff"/>
-   <text x="14" y="20" font-family="Figtree,sans-serif" font-size="10.5" fill="#5a7088">Queue no.</text>
-   <text x="14" y="38" font-family="Figtree,sans-serif" font-size="17" font-weight="800" fill="#0f2a43">014</text>
-   <rect x="58" y="14" width="58" height="20" rx="10" fill="#eef9f2"/>
-   <text x="87" y="28" text-anchor="middle" font-family="Figtree,sans-serif" font-size="10.5" font-weight="700" fill="#14613a">Serving</text>
-  </g></g>
-
-  <!-- exam bed -->
-  <rect x="330" y="318" width="230" height="30" rx="10" fill="#dbe5ef"/>
-  <rect x="340" y="346" width="10" height="56" rx="4" fill="#5a7088"/><rect x="540" y="346" width="10" height="56" rx="4" fill="#5a7088"/>
-  <rect x="326" y="300" width="238" height="26" rx="13" fill="#eaf2fa"/>
-
-  <!-- patient -->
-  <rect x="396" y="236" width="76" height="78" rx="30" fill="#eaf2fa"/>
-  <path d="M410 262 H458 M410 278 H458" stroke="#1664af" stroke-width="3" stroke-linecap="round" opacity=".55"/>
-  <rect x="416" y="300" width="130" height="22" rx="11" fill="#c8d9ec"/>
-  <circle cx="434" cy="206" r="27" fill="#d9a07c"/>
-  <path d="M408 204 a27 27 0 0 1 52 -10 q-14 -8 -30 -2 q-12 4 -22 12z" fill="#0f2a43"/>
-  <circle cx="426" cy="210" r="2.2" fill="#0f2a43"/><circle cx="442" cy="210" r="2.2" fill="#0f2a43"/>
-  <path d="M428 220 q6 5 12 0" stroke="#0f2a43" stroke-width="2" fill="none" stroke-linecap="round"/>
-
-  <!-- doctor -->
-  <rect x="150" y="396" width="26" height="12" rx="6" fill="#0f2a43"/><rect x="204" y="396" width="26" height="12" rx="6" fill="#0f2a43"/>
-  <rect x="156" y="318" width="20" height="82" rx="8" fill="#0f4f8c"/><rect x="204" y="318" width="20" height="82" rx="8" fill="#0f4f8c"/>
-  <rect x="124" y="196" width="132" height="146" rx="42" fill="#fff"/>
-  <path d="M190 202 V338" stroke="#dbe5ef" stroke-width="2"/>
-  <path d="M168 196 L190 240 L212 196" fill="#1664af"/>
-  <rect x="210" y="262" width="30" height="22" rx="4" fill="#eaf2fa" stroke="#dbe5ef"/>
-  <path d="M215 270 h18 M215 277 h12" stroke="#1664af" stroke-width="2" stroke-linecap="round"/>
-  <!-- stethoscope -->
-  <path d="M168 198 q-10 44 22 54 q32 -10 22 -54" fill="none" stroke="#0f2a43" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="190" cy="256" r="7" fill="#1664af" stroke="#0f2a43" stroke-width="3"/>
-  <!-- head -->
-  <circle cx="190" cy="148" r="31" fill="#f2c9a5"/>
-  <path d="M158 146 a32 32 0 0 1 64 -4 q-8 -14 -26 -14 q-26 0 -38 18z" fill="#0f2a43"/>
-  <circle cx="204" cy="152" r="2.4" fill="#0f2a43"/><circle cx="218" cy="152" r="2.4" fill="#0f2a43" opacity="0"/>
-  <path d="M200 164 q7 5 14 0" stroke="#0f2a43" stroke-width="2" fill="none" stroke-linecap="round"/>
-  <!-- arm + clipboard -->
-  <path d="M246 224 q34 14 42 46" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round"/>
-  <g transform="rotate(-8 300 280)">
-   <rect x="262" y="236" width="82" height="104" rx="9" fill="#0f2a43" stroke="#fff" stroke-width="3"/>
-   <rect x="272" y="250" width="62" height="82" rx="4" fill="#fff"/>
-   <rect x="291" y="243" width="24" height="12" rx="4" fill="#1664af"/>
-   <path d="M280 268 h46 M280 280 h46 M280 292 h30 M280 306 h40" stroke="#dbe5ef" stroke-width="3" stroke-linecap="round"/>
-   <path d="M280 268 h28" stroke="#1664af" stroke-width="3" stroke-linecap="round"/>
-  </g>
-  <circle cx="292" cy="300" r="10" fill="#f2c9a5"/>
- </svg>
-
- <div class="facts"><span><b>Hours</b> {{ clinic.hours }}</span><span><b>Address</b> {{ clinic.address }}</span></div>
+<section class="scene" aria-label="Clinic">
+<div><div class="brand"><img src="{{ clinic.logo }}" alt="">{{ clinic.name }}</div>
+<h1>Every patient, in their turn.</h1><p>Sign in to register patients and run today&rsquo;s queue.</p></div>
+<svg class="art" viewBox="0 0 400 260" aria-hidden="true">
+<circle cx="200" cy="110" r="105" fill="#fff" opacity=".06"/><circle cx="200" cy="110" r="70" fill="#fff" opacity=".08"/>
+<rect x="150" y="60" width="100" height="100" rx="26" fill="#fff"/>
+<path d="M188 78h24v22h22v24h-22v22h-24v-22h-22v-24h22z" fill="#1664af"/>
+<path class="beat" d="M10 215H120l20-30 25 55 25-40 15 15H390" fill="none" stroke="#f2b98f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="facts"><span><b>Hours</b> {{ clinic.hours }}</span><span><b>Address</b> {{ clinic.address }}</span></div>
 </section>
-
 <main class="panel">
- <a class="home" href="/"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</a>
- <div class="card">
-  <h2>Welcome back</h2>
-  <p class="sub">Clinic staff and admins sign in here.</p>
-
-  {% if msg %}<div class="msg{% if ok %} ok{% endif %}" role="alert">{{ msg }}</div>{% endif %}
-
-  <form method="post" action="/staff/login">
-   <div class="field">
-    <label for="un">Username</label>
-    <div style="position:relative">
-     <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
-     <input id="un" name="username" autocomplete="username" required autofocus>
-    </div>
-   </div>
-   <div class="field">
-    <label for="pw">Password</label>
-    <div style="position:relative">
-     <svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-     <input id="pw" name="password" type="password" autocomplete="current-password" required>
-     <button class="eye" type="button" id="eye" aria-label="Show password">Show</button>
-    </div>
-   </div>
-   <div class="cap" id="cap" role="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V8M7 12l5-5 5 5M8 22h8"/></svg>Caps Lock is on</div>
-   <button class="go" type="submit" id="go"><span class="spin"></span><span id="gol">Sign in</span></button>
-  </form>
-  <div class="badges"><span>Staff</span><span>Admin</span><span>Role-based access</span></div>
-  <p class="foot">Patient details are confidential. Sign out when you leave your desk.</p>
- </div>
-</main>
-
+<a class="home" href="/"><svg class="ic" style="width:18px;height:18px"><use href="#i-home"/></svg>Home</a>
+<div class="box">
+<h2>Welcome back</h2><p class="sub">Clinic staff and admins sign in here.</p>
+{% if msg %}<div class="alert {{ 'ok' if request.query_params.get('ok') else 'err' }}" role="alert">{{ msg }}</div>{% endif %}
+<form method="post" action="{{ login_path }}">
+<div class="field"><label for="un">Username</label><input id="un" name="username" autocomplete="username" required autofocus></div>
+<div class="field"><label for="pw">Password</label><div class="pwrap"><input id="pw" name="password" type="password" autocomplete="current-password" required><button class="eye" type="button" id="eye" aria-label="Show password">Show</button></div></div>
+<div class="cap" id="cap" role="status">Caps Lock is on</div>
+<button class="go" type="submit" id="go"><span class="spin"></span><span id="gol">Sign in</span></button>
+</form>
+<p class="foot">Patient details are confidential. Sign out when you leave your desk.</p>
+</div></main>
 <script>
-var pw=document.getElementById('pw'),eye=document.getElementById('eye');
+var pw=document.getElementById('pw'),eye=document.getElementById('eye'),cap=document.getElementById('cap'),go=document.getElementById('go'),gol=document.getElementById('gol');
 eye.addEventListener('click',function(){var s=pw.type==='password';pw.type=s?'text':'password';eye.textContent=s?'Hide':'Show';eye.setAttribute('aria-label',s?'Hide password':'Show password')});
-var cap=document.getElementById('cap');
 function caps(e){if(e.getModifierState)cap.classList.toggle('on',e.getModifierState('CapsLock'))}
 pw.addEventListener('keyup',caps);pw.addEventListener('keydown',caps);pw.addEventListener('blur',function(){cap.classList.remove('on')});
-document.querySelector('form').addEventListener('submit',function(){var b=document.getElementById('go');b.disabled=true;document.getElementById('gol').textContent='Signing in'});
-var now=document.getElementById('now');
-function tick(){var d=new Date();now.textContent=d.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'})+', '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
-tick();setInterval(tick,30000);
-window.addEventListener('pageshow',function(){var b=document.getElementById('go');b.disabled=false;document.getElementById('gol').textContent='Sign in'});
+document.querySelector('form').addEventListener('submit',function(){go.disabled=true;gol.textContent='Signing in'});
+window.addEventListener('pageshow',function(){go.disabled=false;gol.textContent='Sign in'});
+if(location.search.indexOf('msg=')>-1&&history.replaceState)history.replaceState(null,'',location.pathname);
 </script>
 </body></html>

@@ -1,7 +1,43 @@
-{% extends "base.html" %}
-{% block head %}<meta http-equiv="refresh" content="5">{% endblock %}
-{% block body %}
-<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
-<div class="card" style="text-align:center"><h2>Now serving</h2><p class="big" style="font-size:7rem">{% for p in active %}#{{ p.number }} {% else %}-{% endfor %}</p></div>
-<div class="card" style="text-align:center"><h2>Next</h2><p class="big" style="font-size:4rem">{% for p in waiting %}#{{ p.number }} {% else %}-{% endfor %}</p></div></div>
-{% endblock %}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Now serving - {{ clinic.name }}</title>
+{% include "_head.html" %}
+<noscript><meta http-equiv="refresh" content="8"></noscript>
+<style>
+body{background:var(--ink);color:#fff;min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:1.5rem 3rem}
+header .brand{display:flex;align-items:center;gap:.9rem;font-weight:800;font-size:1.6rem}header .brand img{width:52px;height:52px;background:#fff;padding:4px}
+#clock{font-size:1.5rem;font-weight:600;color:#9db3c9;font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:1.5fr 1fr;gap:2rem;padding:0 3rem 1rem}
+.panel{border-radius:32px;padding:2.5rem 3rem;display:flex;flex-direction:column;justify-content:center}
+.now{background:linear-gradient(135deg,var(--acc),var(--accd) 70%,#0c3a66)}
+.next{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.panel h2{margin:0 0 .5rem;font-size:2rem;font-weight:600;color:#cfe3f7}
+.big{font-size:clamp(6rem,18vw,15rem);font-weight:800;line-height:1;letter-spacing:-.04em;display:flex;gap:2rem;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.list{font-size:clamp(3rem,6vw,5rem);font-weight:800;line-height:1.15;display:flex;flex-wrap:wrap;gap:.2rem 1.5rem;color:#e8f1fb}
+.dim{opacity:.4}
+.flash{animation:flash 1.4s ease-out}@keyframes flash{0%{transform:scale(1.06);text-shadow:0 0 40px #fff}100%{transform:none}}
+footer{padding:1rem 3rem 1.5rem;color:#9db3c9;font-size:1.2rem}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:0 1rem}header,footer{padding-inline:1rem}.panel{padding:1.5rem}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}}
+</style></head><body>
+<header><div class="brand"><img src="{{ clinic.logo }}" alt="">{{ clinic.name }}</div><div id="clock" aria-hidden="true"></div></header>
+<main>
+<section class="panel now" aria-live="polite"><h2>Now serving</h2><div class="big" id="now">{% for p in active %}<span>#{{ p.number }}</span>{% else %}<span class="dim">&ndash;</span>{% endfor %}</div></section>
+<section class="panel next"><h2>Next</h2><div class="list" id="next">{% for p in waiting %}<span>#{{ p.number }}</span>{% else %}<span class="dim">&ndash;</span>{% endfor %}</div></section>
+</main>
+<footer>Please wait until your number appears on the screen.</footer>
+<script>
+var last='';
+function span(n){return '<span>#'+n+'</span>'}
+async function tick(){try{var r=await fetch('/api/board',{cache:'no-store'});if(!r.ok)return;var d=await r.json();
+var key=d.now.join(',');var now=document.getElementById('now');
+now.innerHTML=d.now.length?d.now.map(span).join(''):'<span class="dim">\u2013</span>';
+if(last&&key!==last&&d.now.length){now.classList.remove('flash');void now.offsetWidth;now.classList.add('flash')}
+last=key;
+document.getElementById('next').innerHTML=d.next.length?d.next.map(span).join(''):'<span class="dim">\u2013</span>'}catch(e){}}
+last={{ active|map(attribute='number')|join(',')|tojson }};
+setInterval(tick,4000);
+function clk(){document.getElementById('clock').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}clk();setInterval(clk,15000);
+</script>
+</body></html>

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ clinic.name }}{% endblock %}</title>
+{% include "_head.html" %}{% block head %}{% endblock %}
+</head><body>
+{% include "_icons.html" %}
+<header class="pubbar"><a class="brand" href="/"><img src="{{ clinic.logo }}" alt="">{{ clinic.name }}</a><a class="btn alt sm" href="/">Home</a></header>
+<main class="pubmain" {% block live %}{% endblock %}>{% block body %}{% endblock %}</main>
+<footer class="pubfoot">{{ clinic.name }}. <a href="#privacy" data-privacy>Data privacy notice</a></footer>
+{% include "_dialogs.html" %}
+<script src="/app.js" defer></script>
+</body></html>

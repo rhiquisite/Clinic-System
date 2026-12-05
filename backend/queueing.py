@@ -33,6 +33,8 @@ def register(first, last, birth, sex, contact=None, address=None):
     address = v.address(address)
     code = "".join(secrets.choice(ALPHABET) for _ in range(8))
     with cursor() as cur:
+        # Lock first: two computers can't both pass the "already queued" check or share a number.
+        cur.execute("SELECT pg_advisory_xact_lock(1001)")
         cur.execute("SELECT patient_id FROM patients WHERE lower(first_name)=lower(%s) "
                     "AND lower(last_name)=lower(%s) AND birthdate=%s", (first, last, birth))
         row = cur.fetchone()
@@ -51,7 +53,6 @@ def register(first, last, birth, sex, contact=None, address=None):
                         "VALUES (%s,%s,%s,%s,%s,%s) RETURNING patient_id",
                         (first, last, birth, sex, contact, address))
             pid = cur.fetchone()[0]
-        cur.execute("SELECT pg_advisory_xact_lock(1001)")  # no duplicate numbers across computers
         cur.execute("SELECT COALESCE(MAX(queue_number),0)+1 FROM queue WHERE queue_date=%s", (day,))
         number = cur.fetchone()[0]
         cur.execute("SELECT COUNT(*) FROM queue WHERE queue_date=%s AND status='waiting'", (day,))

@@ -1,29 +1,33 @@
 {% extends "base.html" %}
+{% block title %}Register patient - {{ clinic.name }}{% endblock %}
 {% block body %}
 {% if result %}
-<div class="card" style="text-align:center"><span class="muted">{{ result.name }} {{ 'is already on record. ' if result.returning }}Ticket issued</span>
-<p class="big" style="font-size:4.5rem">#{{ result.number }}</p>
-<p>Code <b>{{ result.code }}</b> &middot; {{ result.ahead }} patient(s) ahead &middot; about {{ result.wait }} min</p>
+<div class="pagehead"><div><h1>Ticket issued</h1><p>{{ result.name }}{{ ' was already on record.' if result.returning else ' is now registered.' }}</p></div></div>
+<div class="card" style="max-width:520px;text-align:center">
+<p class="muted" style="margin:0">Queue number</p>
+<p style="font-size:5rem;font-weight:800;line-height:1;margin:.2rem 0;letter-spacing:-.03em">#{{ result.number }}</p>
+<p>Code <b>{{ result.code }}</b>. {{ result.ahead }} patient(s) ahead, about {{ result.wait }} min.</p>
 <div class="row" style="justify-content:center">
-<a class="btn" href="/t/{{ result.code }}/print?auto=1" target="_blank">Print ticket</a>
+<a class="btn" href="/t/{{ result.code }}/print?auto=1" target="_blank" rel="noopener"><svg class="ic"><use href="#i-print"/></svg>Print ticket</a>
 <a class="btn alt" href="/staff/register">Register next patient</a>
 <a class="btn alt" href="/staff/queue">Go to queue</a></div></div>
 {% else %}
-<div class="card"><h2>Register patient</h2><p class="muted">A queue number and ticket are created automatically. Returning patients are matched by name and birthdate.</p>
-{% if error %}<p class="msg err" role="alert">{{ error }}</p>{% endif %}
-<form method="post">
-<div class="grid"><label>First name <input name="first" required autofocus maxlength="50"
-  pattern="[\p{L}]+(?:(?:\.? |[.'’\-])[\p{L}]+)*\.?" title="Letters only (spaces, hyphens, apostrophes and periods allowed). No numbers or symbols."
-  value="{{ form.first or '' }}"></label>
-<label>Last name <input name="last" required maxlength="50"
-  pattern="[\p{L}]+(?:(?:\.? |[.'’\-])[\p{L}]+)*\.?" title="Letters only (spaces, hyphens, apostrophes and periods allowed). No numbers or symbols."
-  value="{{ form.last or '' }}"></label>
-<label>Birthdate <input name="birth" type="date" required min="1900-01-01" value="{{ form.birth or '' }}"></label>
-<label>Sex <select name="sex"><option {{ 'selected' if form.sex == 'Male' }}>Male</option><option {{ 'selected' if form.sex == 'Female' }}>Female</option></select></label>
-<label>Contact number (optional) <input name="contact" type="tel" maxlength="20" inputmode="tel"
-  pattern="\+?[0-9][0-9 \-]{6,19}" title="7-15 digits. Digits, spaces, hyphens and a leading + only." placeholder="09123456789"
-  value="{{ form.contact or '' }}"></label>
-<label>Address (optional) <input name="address" maxlength="255" value="{{ form.address or '' }}"></label></div>
-<button>Register and issue ticket</button></form></div>
+<div class="pagehead"><div><h1>Register patient</h1><p>A queue number and ticket are created automatically. Returning patients are matched by name and birthdate.</p></div></div>
+{% if error %}<div class="alert err" role="alert">{{ error }}</div>{% endif %}
+<form method="post" class="card" style="max-width:760px">
+<div class="fgrid">
+<div class="field"><label for="first">First name</label><input id="first" name="first" required autofocus maxlength="50"
+ pattern="[\p{L}]+(?:(?:\.? |[.'’\-])[\p{L}]+)*\.?" title="Letters only (spaces, hyphens, apostrophes and periods allowed). No numbers or symbols." value="{{ form.first or '' }}"></div>
+<div class="field"><label for="last">Last name</label><input id="last" name="last" required maxlength="50"
+ pattern="[\p{L}]+(?:(?:\.? |[.'’\-])[\p{L}]+)*\.?" title="Letters only (spaces, hyphens, apostrophes and periods allowed). No numbers or symbols." value="{{ form.last or '' }}"></div>
+<div class="field"><label for="birth">Birthdate</label><input id="birth" name="birth" type="date" required min="1900-01-01" value="{{ form.birth or '' }}"></div>
+<div class="field"><label for="sex">Sex</label><select id="sex" name="sex"><option {{ 'selected' if form.sex == 'Male' }}>Male</option><option {{ 'selected' if form.sex == 'Female' }}>Female</option></select></div>
+<div class="field"><label for="contact">Contact number (optional)</label><input id="contact" name="contact" type="tel" maxlength="20" inputmode="tel"
+ pattern="\+?[0-9][0-9 \-]{6,19}" title="7-15 digits. Digits, spaces, hyphens and a leading + only." placeholder="09123456789" value="{{ form.contact or '' }}"></div>
+<div class="field"><label for="address">Address (optional)</label><input id="address" name="address" maxlength="255" value="{{ form.address or '' }}"></div>
+</div>
+<label class="check"><input type="checkbox" name="consent" value="1" required {{ 'checked' if form.consent }}>
+<span>The patient has been shown the <a href="#privacy" data-privacy>Data Privacy Notice</a> and agrees to the use of their details.</span></label>
+<button class="lg">Register and issue ticket</button></form>
 {% endif %}
 {% endblock %}
