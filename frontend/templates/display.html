@@ -20,7 +20,7 @@ main{display:grid;grid-template-columns:1.5fr 1fr;gap:2rem;padding:0 3rem 1rem}
 footer{padding:1rem 3rem 1.5rem;color:#9db3c9;font-size:1.2rem}
 @media(max-width:900px){main{grid-template-columns:1fr;padding:0 1rem}header,footer{padding-inline:1rem}.panel{padding:1.5rem}}
 @media(prefers-reduced-motion:reduce){.flash{animation:none}}
-</style></head><body>
+</style></head><body data-now="{{ active|map(attribute='number')|join(',') }}">
 <header><div class="brand"><img src="{{ clinic.logo }}" alt="">{{ clinic.name }}</div><div id="clock" aria-hidden="true"></div></header>
 <main>
 <section class="panel now" aria-live="polite"><h2>Now serving</h2><div class="big" id="now">{% for p in active %}<span>#{{ p.number }}</span>{% else %}<span class="dim">&ndash;</span>{% endfor %}</div></section>
@@ -28,7 +28,7 @@ footer{padding:1rem 3rem 1.5rem;color:#9db3c9;font-size:1.2rem}
 </main>
 <footer>Please wait until your number appears on the screen.</footer>
 <script>
-var last='';
+var last=document.body.dataset.now||'';
 function span(n){return '<span>#'+n+'</span>'}
 async function tick(){try{var r=await fetch('/api/board',{cache:'no-store'});if(!r.ok)return;var d=await r.json();
 var key=d.now.join(',');var now=document.getElementById('now');
@@ -36,7 +36,6 @@ now.innerHTML=d.now.length?d.now.map(span).join(''):'<span class="dim">\u2013</s
 if(last&&key!==last&&d.now.length){now.classList.remove('flash');void now.offsetWidth;now.classList.add('flash')}
 last=key;
 document.getElementById('next').innerHTML=d.next.length?d.next.map(span).join(''):'<span class="dim">\u2013</span>'}catch(e){}}
-last={{ active|map(attribute='number')|join(',')|tojson }};
 setInterval(tick,4000);
 function clk(){document.getElementById('clock').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}clk();setInterval(clk,15000);
 </script>
