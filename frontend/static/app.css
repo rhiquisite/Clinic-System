@@ -127,4 +127,13 @@ dialog.dlg::backdrop{background:rgba(15,42,67,.55);backdrop-filter:blur(3px)}
  .nav a{white-space:nowrap;padding:.5rem .75rem}.me{margin:0 0 0 auto;padding:.3rem .4rem}.me div{display:none}
  .nowbox{grid-template-columns:1fr;padding:1.4rem}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* loading buffers */
+#topbar{position:fixed;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,var(--acc),var(--peach));z-index:9999;opacity:0;transition:width .25s ease,opacity .2s;pointer-events:none}
+#topbar.on{opacity:1}
+button.loading{position:relative;color:transparent!important;pointer-events:none}
+button.loading .ic{opacity:0}
+button.loading::after{content:"";position:absolute;inset:0;margin:auto;width:1.1em;height:1.1em;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+button.alt.loading::after{border-color:rgba(15,42,67,.2);border-top-color:var(--acc)}
+@keyframes spin{to{transform:rotate(360deg)}}

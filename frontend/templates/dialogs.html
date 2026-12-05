@@ -46,7 +46,7 @@
   document.getElementById('dcNo').addEventListener('click', function () { pending = null; dc.close(); });
   yes.addEventListener('click', function () {
     var f = pending; pending = null; dc.close();
-    if (f) { f._ok = true; f.submit(); }
+    if (f) { f._ok = true; if (window.busy) window.busy(f); f.submit(); }
   });
   dc.addEventListener('close', function () { pending = null; });
   document.addEventListener('submit', function (e) {

@@ -37,7 +37,7 @@ def _has_img(name):
 # Edit these for the clinic (later: make them admin-editable).
 T.env.globals["login_path"] = LOGIN_PATH
 T.env.globals["clinic"] = {
-    "name": os.getenv("Marikina City Clinic", "Marikina City Clinic"),
+    "name": "Marikina City Clinic",
     "hours": "Mon-Sat, 8:00 AM - 5:00 PM",
     "address": "Calumpang, Marikina City, Metro Manila, 1801",
     "services": ["General consultation", "Check-ups", "Vaccinations"],
